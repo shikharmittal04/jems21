@@ -1,0 +1,87 @@
+import jax.numpy as jnp
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+import os
+
+def preprocess(params, signal, n_comp, filepath):
+    '''
+    Preprocess the data: split, standardise, PCA.
+    
+    Arguments
+    ---------
+    params: numpy array
+        Parameter array in shape (n_samples, n_parameters).
+
+    signal: numpy array
+        Output array in shape (n_samples, n_redshifts).
+    
+    n_comp: int
+        Number of PCA components to keep.
+    
+    filepath: str
+        Filepath to save the preprocessing parameters (mean, scale, PCA components, etc.) for later use in prediction and inverse transform.
+    
+    Returns
+    -------
+    train_val_test_data: dict
+        Dictionary containing the training, validation, and test data. No standardisation is applied.
+
+    scaling_params: dict
+        Dictionary containing the scaling parameters for inverse transformation.
+    '''
+    params = np.asarray(params, dtype=np.float32)
+    signal = np.asarray(signal, dtype=np.float32)
+
+    # 80/10/10 train/val/test
+    params_tr, params_tmp, signal_tr, signal_tmp = train_test_split(params, signal, test_size=0.2, random_state=42)
+    params_val, params_te, signal_val, signal_te = train_test_split(params_tmp, signal_tmp, test_size=0.5, random_state=42)
+
+    #Save data as dictionary
+    train_val_test_data = {
+        "params_tr": params_tr,
+        "params_val": params_val,
+        "params_te": params_te,
+        "signal_tr": signal_tr,
+        "signal_val": signal_val,
+        "signal_te": signal_te
+    }
+
+    np.savez(os.path.join(filepath,"preprocessed_data.npz"), **train_val_test_data)
+
+    # Standardize parameters (fit on train only!).
+    x_scaler = StandardScaler().fit(params_tr)
+
+    params_mean  = x_scaler.mean_.astype(np.float32)
+    params_scale = x_scaler.scale_.astype(np.float32)
+
+    #-------------------------------------------------------
+    #For the outputs, PCA first then standardise.
+    pca = PCA(n_components=n_comp).fit(signal_tr)              # fit on raw training signals (mK)
+    print("\nExplained variance:", pca.explained_variance_ratio_.sum())  # want > 0.999
+
+    # (n_comp, n_redshifts)
+    pca_components = pca.components_.astype(np.float32)
+    # (n_redshifts,)    
+    pca_mean   = pca.mean_.astype(np.float32)          
+
+    pcaed_signal_tr_p  = pca.transform(signal_tr)
+
+    # Standardize the PCA coefficients — they have very different scales
+    pcaed_signal_mean = pcaed_signal_tr_p.mean(axis=0).astype(np.float32)
+    pcaed_signal_scale  = pcaed_signal_tr_p.std(axis=0).astype(np.float32) + 1e-6
+
+    scaling_params = dict(
+        params_mean=params_mean, params_scale=params_scale,
+        pca_components=pca_components, pca_mean=pca_mean,
+        pcaed_signal_mean=pcaed_signal_mean, pcaed_signal_scale=pcaed_signal_scale,
+    )
+    # Save the preprocessing parameters for later use in the inverse transform and prediction.
+    np.savez(os.path.join(filepath, "preprocessing_params.npz"), **scaling_params)
+    
+    print("\nSaved all data to", filepath)
+
+    train_val_test_data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in train_val_test_data.items()}
+    scaling_params = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in scaling_params.items()}
+    return train_val_test_data, scaling_params

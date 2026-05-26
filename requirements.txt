@@ -1,0 +1,8 @@
+numpy
+scipy
+colossus
+mpi4py
+requests
+tqdm
+pandas
+tables
