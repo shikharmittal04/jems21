@@ -1,8 +1,9 @@
 numpy
-scipy
-colossus
-mpi4py
-requests
+jax
+optax
+flax
 tqdm
 pandas
 tables
+pickle
+scikit-learn

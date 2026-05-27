@@ -1,8 +1,8 @@
 # jempy/__init__.py
 from .model      import Emulator, weighted_loss
 from .training   import train_emulator
-from .io         import save_emulator, load_emulator
-from .preprocess import preprocess, load_preprocessed_data, load_preprocessing_params
+from .io         import save_emulator, load_emulator, load_preprocessed_data, load_preprocessing_params
+from .preprocess import preprocess
 from .pipeline   import pipeline
 
 __version__ = "0.1.0"

@@ -4,26 +4,15 @@ Basics
 Overview
 --------
 
-:Name: Exploring Cosmos with Hydrogen Observation
+:Name: JAX-based EMulator in PYthon
 :Author: `Shikhar Mittal <https://sites.google.com/view/shikharmittal/home>`_
 :Paper: `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_
-:Documentation: `echo21.readthedocs.io <https://echo21.readthedocs.io/en/latest/index.html>`_
+:Documentation: `jempy.readthedocs.io <https://jempy.readthedocs.io/en/latest/index.html>`_
 
 Why do you need this code?
 --------------------------
 
-``ECHO21`` is a fast and flexible Python package for modelling the global 21-cm signal across cosmic history - from the dark ages to reionization. Given a set of astrophysical and cosmological parameters, the code self-consistently generates the global 21-cm signal, neutral hydrogen fraction, and CMB optical depth.
-
-Designed for both precision studies and large-scale parameter inference, ``ECHO21`` combines physical realism with computational efficiency. Its key features include:
-
-- simultaneous variation of astrophysical and cosmological parameters,
-- flexible prescriptions for halo mass functions and star formation models,
-- inclusion of Ly :math:`\alpha` heating and detailed IGM thermal evolution,
-- support for non-standard cosmologies such as interacting dark matter `(Mittal et al 2026) <https://arxiv.org/abs/2605.00991>`_.
-
-A single realization of the signal can be generated in :math:`\sim 1` second, making the code ideally suited for Bayesian inference, emulator training, and large parameter-space explorations.
-
-``ECHO21`` is MPI-parallelized and scalable - equally at home on a laptop or a high-performance computing cluster.
+``JEMPy`` is a JAX-based emulator for the global 21-cm signal. It is designed to be fast, accurate, and easy to use. It can be used to quickly generate predictions for the global 21-cm signal for a wide range of astrophysical and cosmological parameters. This makes it a valuable tool for interpreting current and future observations of the global 21-cm signal, and for exploring the physics of the early universe.
 
 Read more about it in the paper `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_.
 
@@ -34,17 +23,18 @@ This package can be installed as
 
 .. code:: bash
 
-   pip install echo21
+   pip install jempy
 
 We recommend working on a Python version > 3.8. Packages required are 
 
 - `numpy <https://pypi.org/project/numpy/>`_ (recommended version 2.1.3)
-- `scipy <https://pypi.org/project/scipy/>`_ (recommended version 1.14.1)
-- `mpi4py <https://pypi.org/project/mpi4py/>`_ (recommended version 4.0.1)
 - `tqdm <https://pypi.org/project/tqdm/>`_ (recommended version 4.67.1)
-- `colossus <https://pypi.org/project/colossus/>`_ (recommended version 1.3.6)
 - `pandas <https://pypi.org/project/pandas/>`_ (recommended version 3.0.1)
 - `tables <https://pypi.org/project/tables/>`_ (recommended version 3.11.1)
+- `jax <https://pypi.org/project/jax/>`_ (recommended version 0.4.13)
+- `flax <https://pypi.org/project/flax/>`_ (recommended version 0.6.1)
+- `optax <https://pypi.org/project/optax/>`_ (recommended version 0.1.4)
+- `scikit-learn <https://pypi.org/project/scikit-learn/>`_ (recommended version 1.3.2)
 
 Quick start
 -----------
@@ -64,8 +54,8 @@ The following code more or less captures the main functionalities of this packag
       batch_size   = 16,
       learning_rate=1e-3,
       seed=0, log_every=10,
-      filepath     = '/home/sm2941/rds/rds-dirac-dp390-7iv4cLnmcJo/mittal/emulator/',
-      data_direc   = '/home/sm2941/rds/rds-dirac-dp390-7iv4cLnmcJo/mittal/output_echo21/output_20260523-185759/',
+      filepath     = 'your/desired/path/to/outputs/',
+      data_direc   = 'path/to/your/data/',
    )
 
    pipeline(cfg, load_and_preprocess=True, train_and_save=True)
@@ -76,9 +66,7 @@ Save the above code as (say) ``jem.py`` and run it as
 
     python jem.py
 
-Running the above will generate an output folder with the name `output_<YYYYMMDD-hhmmss>` which contains several files. To learn how to set the astrophysical or cosmological parameters, halo mass function, star formation model, redshifts at which to evaluate the global signal, and structure of the output files see the documentation. To learn about the physics of this package see our `paper <https://doi.org/10.1093/rasti/rzag001>`_. 
-
-Once you have an understanding of the structure of output files, you can write your own scripts to create figures. To help you get started, see the jupyter notebook `make_figures.ipynb` in the example folder.
+Running the above will generate several files in `filepath` which will contain trained emulator. For a more in-depth usage see the documentation.
 
 Documentation
 -------------
