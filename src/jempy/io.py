@@ -36,6 +36,11 @@ def load_preprocessed_data(filepath):
     '''
     Load the preprocessed data from disk.
 
+    Arguments
+    ---------
+    filepath: str
+        Filepath to the preprocessed data.
+
     Returns
     -------
     dict
@@ -49,6 +54,11 @@ def load_preprocessed_data(filepath):
 def load_preprocessing_params(filepath):
     '''
     Load the preprocessing parameters from disk.
+    
+    Arguments
+    ---------
+    filepath: str
+        Filepath to the preprocessing parameters.
 
     Returns
     -------
@@ -111,11 +121,30 @@ def save_emulator(filepath, emulator, hidden_sizes, *, tr_hist=None, val_hist=No
     filepath = os.path.join(filepath, 'emulator.pkl')
     with open(filepath, 'wb') as f:
         pickle.dump(bundle, f)
+    
+    print(f"\nEmulator saved to {filepath}")
     return None
 
 def load_emulator(filepath):
+    '''
+    Load a trained emulator from disk.
+
+    Arguments
+    ---------
+    filepath: str
+        Directory where the emulator is saved.
+
+    Returns
+    -------
+    tuple
+        Emulator object and its metadata.
+    '''
+    print(f"\nLoading emulator from {filepath} ...")
+
+    filepath = os.path.join(filepath, 'emulator.pkl')
     with open(filepath, 'rb') as f:
         b = pickle.load(f)
+    
     arch = b['arch']
 
     # Instantiate with the real scaling constants from the bundle.

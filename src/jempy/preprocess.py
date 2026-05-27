@@ -5,7 +5,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 import os
 
-def preprocess(params, signal, n_comp, filepath):
+def preprocess(params, signal, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1)):
     '''
     Preprocess the data: split, standardise, PCA.
     
@@ -23,6 +23,9 @@ def preprocess(params, signal, n_comp, filepath):
     filepath: str
         Filepath to save the preprocessing parameters (mean, scale, PCA components, etc.) for later use in prediction and inverse transform.
     
+    split_ratio: tuple
+        Ratio for splitting the data into training, validation, and test sets.
+
     Returns
     -------
     train_val_test_data: dict
@@ -35,8 +38,8 @@ def preprocess(params, signal, n_comp, filepath):
     signal = np.asarray(signal, dtype=np.float32)
 
     # 80/10/10 train/val/test
-    params_tr, params_tmp, signal_tr, signal_tmp = train_test_split(params, signal, test_size=0.2, random_state=42)
-    params_val, params_te, signal_val, signal_te = train_test_split(params_tmp, signal_tmp, test_size=0.5, random_state=42)
+    params_tr, params_tmp, signal_tr, signal_tmp = train_test_split(params, signal, test_size=split_ratio[0], random_state=42)
+    params_val, params_te, signal_val, signal_te = train_test_split(params_tmp, signal_tmp, test_size=split_ratio[1]/(split_ratio[1] + split_ratio[2]), random_state=42)
 
     #Save data as dictionary
     train_val_test_data = {

@@ -16,10 +16,38 @@ def _train_step(emulator, optimizer, params, T21):
 
 def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,) * 4,  n_epochs=200, batch_size=16, learning_rate=1e-3, seed=0, log_every=10):
     """
-    Train an Emulator and return (model, tr_history, val_history).
+    Train the emulator.
 
-    `scaling_params` is a dict of the six scaling arrays from your
-    `load_preprocessing_params`. Bundling them keeps the signature short.
+    Arguments
+    ---------
+    train_val_test_data: dict
+        A dict containing the training and validation data, with keys 'params_tr', 'signal_tr', 'params_val', 'signal_val'. All are jax arrays.
+    
+    scaling_params: dict
+        A dict containing the six scaling (`JAX`) arrays.
+    
+    hidden_sizes: tuple
+        The architecture of the hidden layers, e.g. (512, 512, 512, 512).
+    
+    n_epochs: int
+        Number of training epochs.
+    
+    batch_size: int
+        Training batch size.
+    
+    learning_rate: float
+        Initial learning rate for the Adam optimizer.
+    
+    seed: int
+        Random seed for reproducibility.
+    
+    log_every: int
+        Log training and validation loss every `log_every` epochs.
+    
+    Returns
+    -------
+    tuple
+        (emulator, tr_history, val_history) where `emulator` is the trained Emulator object, and `tr_history` and `val_history` are numpy arrays containing the training and validation loss (in K or mK) history over epochs.
     """
     params_tr = train_val_test_data['params_tr']
     signal_tr = train_val_test_data['signal_tr']

@@ -53,16 +53,28 @@ The following code more or less captures the main functionalities of this packag
 
 .. code:: python
 
-   from echo21 import echopipeline
+   from jempy import pipeline
 
-   pipe = echopipeline.pipeline()
-   pipe.run_simulation()
+   # --- config ---
+   cfg = dict(
+      n_comp       = 10,
+      split_ratio  = (0.8, 0.1, 0.1),
+      hidden_sizes = (512,) * 4,
+      n_epochs     = 200,
+      batch_size   = 16,
+      learning_rate=1e-3,
+      seed=0, log_every=10,
+      filepath     = '/home/sm2941/rds/rds-dirac-dp390-7iv4cLnmcJo/mittal/emulator/',
+      data_direc   = '/home/sm2941/rds/rds-dirac-dp390-7iv4cLnmcJo/mittal/output_echo21/output_20260523-185759/',
+   )
 
-Save the above code as (say) ``my_echo_script.py`` and run it as
+   pipeline(cfg, load_and_preprocess=True, train_and_save=True)
+
+Save the above code as (say) ``jem.py`` and run it as
 
 .. code:: bash
 
-    python my_echo_script.py
+    python jem.py
 
 Running the above will generate an output folder with the name `output_<YYYYMMDD-hhmmss>` which contains several files. To learn how to set the astrophysical or cosmological parameters, halo mass function, star formation model, redshifts at which to evaluate the global signal, and structure of the output files see the documentation. To learn about the physics of this package see our `paper <https://doi.org/10.1093/rasti/rzag001>`_. 
 
@@ -71,7 +83,7 @@ Once you have an understanding of the structure of output files, you can write y
 Documentation
 -------------
 For more details on the working of the package and understanding the output files refer to the 
-`documentation <https://echo21.readthedocs.io/en/latest/index.html>`_.
+`documentation <https://jempy.readthedocs.io/en/latest/index.html>`_.
 
 License and citation
 --------------------
