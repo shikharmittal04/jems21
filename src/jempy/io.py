@@ -47,8 +47,7 @@ def load_preprocessed_data(filepath):
         Preprocessed training, validation, and test data: (params_tr, params_val, params_te, signal_tr, signal_val, signal_te). All are jax arrays.
     '''
     data = np.load(os.path.join(filepath, "preprocessed_data.npz"))
-    for k in data.keys():
-        data[k] = jnp.asarray(data[k], dtype=jnp.float32)
+    data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in data.items()}
     return data
 
 def load_preprocessing_params(filepath):
@@ -66,8 +65,7 @@ def load_preprocessing_params(filepath):
         Preprocessing parameters: (params_mean, params_scale, pca_components, pca_mean, pcaed_signal_mean, pcaed_signal_scale). All are jax arrays.
     '''
     data = np.load(os.path.join(filepath, "preprocessing_params.npz"))
-    for k in data.keys():
-        data[k] = jnp.asarray(data[k], dtype=jnp.float32)
+    data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in data.items()}
 
     return data
 
