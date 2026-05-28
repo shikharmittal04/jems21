@@ -1,6 +1,19 @@
 from .preprocess import preprocess
 from .training import train_emulator
 from .io import get_raw_data, save_emulator, load_emulator, load_preprocessed_data, load_preprocessing_params
+from .utils import print_banner
+
+default_cfg = dict(
+   n_comp       = 30,
+   split_ratio  = (0.8, 0.1, 0.1),
+   hidden_sizes = (512,) * 4,
+   n_epochs     = 200,
+   batch_size   = 16,
+   learning_rate=1e-3,
+   seed=0,
+   filepath     = 'path/to/save/emulator',
+   data_direc   = 'path/to/raw/data',
+)
 
 def pipeline(cfg, load_and_preprocess=True, train_and_save=True):
     '''
@@ -18,6 +31,12 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True):
         
         For `hidden_sizes`, `n_epochs`, `batch_size`, `learning_rate`, `seed`, and `log_every`, see API of :func:`train_emulator`.
     '''
+    print_banner()
+    
+    #Replace missing keys in cfg with defaults
+    for key, value in default_cfg.items():
+        if key not in cfg:
+            cfg[key] = value
 
     if load_and_preprocess:
         params, signal = get_raw_data(cfg['data_direc'])

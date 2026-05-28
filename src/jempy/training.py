@@ -3,7 +3,7 @@ import jax.numpy as jnp
 from flax import nnx
 import optax
 import numpy as np
-
+from tqdm.auto import tqdm
 from .model import Emulator, weighted_loss
 
 
@@ -14,7 +14,7 @@ def _train_step(emulator, optimizer, params, T21):
     return loss
 
 
-def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,) * 4,  n_epochs=200, batch_size=16, learning_rate=1e-3, seed=0, log_every=10):
+def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,) * 4,  n_epochs=200, batch_size=16, learning_rate=1e-3, seed=0):
     """
     Train the emulator.
 
@@ -40,10 +40,7 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     
     seed: int
         Random seed for reproducibility.
-    
-    log_every: int
-        Log training and validation loss every `log_every` epochs.
-    
+
     Returns
     -------
     tuple
@@ -67,7 +64,9 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
 
     tr_history, val_history = [], []
     key = jax.random.PRNGKey(seed)
-    for epoch in range(n_epochs):
+
+    epoch_iter = tqdm(range(n_epochs), desc="Indoctrinating", disable=False)
+    for epoch in epoch_iter:
         key, sub = jax.random.split(key)
         perm = jax.random.permutation(sub, n_train)
 
@@ -82,7 +81,6 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
         tr_history.append(tr_loss)
         val_history.append(val_loss)
 
-        if (epoch + 1) % log_every == 0 or epoch == 0:
-            print(f"Epoch {epoch+1:4d}  train={tr_loss:.4e}  val={val_loss:.4e}")
+        epoch_iter.set_postfix(trn=f"{tr_loss:.3e}", val=f"{val_loss:.3e}")
 
     return emulator, np.asarray(tr_history), np.asarray(val_history)

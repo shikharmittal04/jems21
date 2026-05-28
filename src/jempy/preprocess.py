@@ -37,7 +37,6 @@ def preprocess(params, signal, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1)):
     params = np.asarray(params, dtype=np.float32)
     signal = np.asarray(signal, dtype=np.float32)
 
-    # 80/10/10 train/val/test
     params_tr, params_tmp, signal_tr, signal_tmp = train_test_split(params, signal, test_size=split_ratio[0], random_state=42)
     params_val, params_te, signal_val, signal_te = train_test_split(params_tmp, signal_tmp, test_size=split_ratio[1]/(split_ratio[1] + split_ratio[2]), random_state=42)
 
