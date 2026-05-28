@@ -1,3 +1,4 @@
+import time
 import jax
 import jax.numpy as jnp
 from flax import nnx
@@ -44,7 +45,7 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     Returns
     -------
     tuple
-        (emulator, tr_history, val_history) where `emulator` is the trained Emulator object, and `tr_history` and `val_history` are numpy arrays containing the training and validation loss (in K or mK) history over epochs.
+        (emulator, tr_history, val_history, timing) where `emulator` is the trained Emulator object, and `tr_history` and `val_history` are numpy arrays containing the training and validation loss (in K or mK) history over epochs. `timing` is a dictionary containing timing information.
     """
     params_tr = train_val_test_data['params_tr']
     signal_tr = train_val_test_data['signal_tr']
@@ -65,8 +66,14 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     tr_history, val_history = [], []
     key = jax.random.PRNGKey(seed)
 
+    #epoch_times will record the time taken for each epoch. t_start marks the start of timer.
+    epoch_times = []
+    t_start = time.perf_counter()
+
     epoch_iter = tqdm(range(n_epochs), desc="Indoctrinating", disable=False)
     for epoch in epoch_iter:
+        t0 = time.perf_counter()
+
         key, sub = jax.random.split(key)
         perm = jax.random.permutation(sub, n_train)
 
@@ -81,6 +88,24 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
         tr_history.append(tr_loss)
         val_history.append(val_loss)
 
-        epoch_iter.set_postfix(trn=f"{tr_loss:.3e}", val=f"{val_loss:.3e}")
+        epoch_times.append(time.perf_counter() - t0)
 
-    return emulator, np.asarray(tr_history), np.asarray(val_history)
+        #This will update losses in realtime. 
+        epoch_iter.set_postfix(trn = f"{tr_loss:.3e}", val = f"{val_loss:.3e}")
+
+
+    total_time   = time.perf_counter() - t_start
+    first_epoch  = epoch_times[0]                          # includes JIT compilation
+    steady_state = float(np.mean(epoch_times[1:])) if len(epoch_times) > 1 else first_epoch
+
+    print(f"\nTotal wall time:                {total_time:.1f} s")
+    print(f"First epoch (including JIT compile): {first_epoch:.2f} s")
+    print(f"Steady-state per epoch:          {steady_state:.3f} s "f"(±{np.std(epoch_times[1:]):.3f})\n")
+
+    timing = {
+    'total': total_time,
+    'first_epoch': first_epoch,
+    'steady_state_per_epoch': steady_state,
+    'epoch_times': np.asarray(epoch_times),
+    }
+    return emulator, np.asarray(tr_history), np.asarray(val_history), timing

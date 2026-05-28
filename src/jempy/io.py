@@ -30,7 +30,7 @@ def get_raw_data(data_directory):
     params = params_df.values.astype(np.float32)
     signal = T21.astype(np.float32)
 
-    return params, signal
+    return params, signal, one_plus_z
 
 def load_preprocessed_data(filepath):
     '''
@@ -69,7 +69,7 @@ def load_preprocessing_params(filepath):
 
     return data
 
-def save_emulator(filepath, emulator, hidden_sizes, *, tr_hist=None, val_hist=None, metadata=None):
+def save_emulator(filepath, emulator, hidden_sizes, *, tr_hist=None, val_hist=None, timings=None, one_plus_z = None):
     '''
     Save the trained emulator to disk.
 
@@ -90,8 +90,8 @@ def save_emulator(filepath, emulator, hidden_sizes, *, tr_hist=None, val_hist=No
     val_hist: list
         Validation loss history, optional.
     
-    metadata: dict
-        Additional metadata to save, optional.
+    timings: dict
+        Timing information, optional.
     '''
     _, state = nnx.split(emulator)
     arch = {
@@ -103,9 +103,10 @@ def save_emulator(filepath, emulator, hidden_sizes, *, tr_hist=None, val_hist=No
     bundle = {
         'nn_state': nnx.to_pure_dict(state),
         'arch':     arch,
-        'tr_history':  tr_hist,
-        'val_history': val_hist,
-        'metadata':    metadata or {},
+        'tr_hist':  tr_hist,
+        'val_hist': val_hist,
+        'timings':  timings,
+        'redshift': one_plus_z
     }
 
     bundle['scaling_params'] = {
@@ -155,7 +156,7 @@ def load_emulator(filepath):
     graphdef, abstract_params, scaling_state = nnx.split(model, nnx.Param, ...)
 
     # Fill the abstract Param state with the saved weights.
-    params = nnx.from_pure_dict(abstract_params, b['nn_state'])
+    nnx.replace_by_pure_dict(abstract_params, b['nn_state'])
 
     # Merge back: graphdef + restored weights + untouched scaling state.
-    return nnx.merge(graphdef, params, scaling_state), b
+    return nnx.merge(graphdef, abstract_params, scaling_state), b

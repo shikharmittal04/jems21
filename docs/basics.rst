@@ -53,7 +53,7 @@ The following code more or less captures the main functionalities of this packag
       n_epochs     = 200,
       batch_size   = 16,
       learning_rate=1e-3,
-      seed=0, log_every=10,
+      seed=0,
       filepath     = 'your/desired/path/to/outputs/',
       data_direc   = 'path/to/your/data/',
    )

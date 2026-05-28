@@ -50,6 +50,10 @@ def preprocess(params, signal, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1)):
         "signal_te": signal_te
     }
 
+    if os.path.isdir(filepath)==False:
+        print('\nThe requested directory does not exist. Creating ',filepath)
+        os.mkdir(filepath)
+        
     np.savez(os.path.join(filepath,"preprocessed_data.npz"), **train_val_test_data)
 
     # Standardize parameters (fit on train only!).

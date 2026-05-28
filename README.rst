@@ -31,10 +31,10 @@ We recommend working on a Python version > 3.8. Packages required are
 - `tqdm <https://pypi.org/project/tqdm/>`_ (recommended version 4.67.1)
 - `pandas <https://pypi.org/project/pandas/>`_ (recommended version 3.0.1)
 - `tables <https://pypi.org/project/tables/>`_ (recommended version 3.11.1)
-- `jax <https://pypi.org/project/jax/>`_ (recommended version 0.4.13)
-- `flax <https://pypi.org/project/flax/>`_ (recommended version 0.6.1)
-- `optax <https://pypi.org/project/optax/>`_ (recommended version 0.1.4)
-- `scikit-learn <https://pypi.org/project/scikit-learn/>`_ (recommended version 1.3.2)
+- `jax <https://pypi.org/project/jax/>`_ (recommended version 0.10.1)
+- `flax <https://pypi.org/project/flax/>`_ (recommended version 0.12.7)
+- `optax <https://pypi.org/project/optax/>`_ (recommended version 0.2.8)
+- `scikit-learn <https://pypi.org/project/scikit-learn/>`_ (recommended version 1.8.0)
 
 Quick start
 -----------
