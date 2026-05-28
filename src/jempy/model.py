@@ -24,7 +24,7 @@ class Emulator(nnx.Module):
     def __init__(self, n_in, n_out, hidden_sizes, scaling_params, *, activation=jax.nn.silu, rngs: nnx.Rngs):
         # --- trainable network ---
         sizes = [n_in, *hidden_sizes]
-        self.hidden = [nnx.Linear(sizes[i], sizes[i + 1], rngs=rngs) for i in range(len(hidden_sizes))]
+        self.hidden = nnx.data([nnx.Linear(sizes[i], sizes[i + 1], rngs=rngs) for i in range(len(hidden_sizes))])
         
         self.out = nnx.Linear(hidden_sizes[-1], n_out, rngs=rngs)
         self.activation = activation

@@ -9,7 +9,7 @@ from .model import Emulator, weighted_loss
 
 @nnx.jit
 def _train_step(emulator, optimizer, params, T21):
-    loss, grads = nnx.value_and_grad(weighted_loss, wrt=nnx.Param)(emulator, params, T21)
+    loss, grads = nnx.value_and_grad(weighted_loss)(emulator, params, T21)
     optimizer.update(emulator, grads)
     return loss
 
