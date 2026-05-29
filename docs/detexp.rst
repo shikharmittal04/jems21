@@ -1,5 +1,42 @@
 .. _detexp:
 
 In-depth usage
---------------
+==============
 
+General comments
+----------------
+
+In `jempy` all configuration settings for preprocessing your data and neural network architecture are provided through a dictionary (`cfg`). I have designed the package in such a manner that all functions of the code can be accessed through the function `pipeline`. In the following sections let us go through each of the steps one-by-one.
+
+Dataset and Pre-processing
+--------------------------
+
+The first step is to provide the full path to the file holding your parameters, redshift and the signals. Use the dict keyword `data_direc` for this. The file should be an hdf5 (.h5 format) file with the first layer being a pandas dataframe of parameters (shape: :math:`N_{\mathrm{samp}}\times N_{\mathrm{p}}`), second layer redshifts (can be in increasing or decreasing order; shape: :math:`N_{\mathrm{z}}`), and finally an array of the global signals (shape: :math:`N_{\mathrm{samp}}\times N_{\mathrm{z}}`).
+
+Next, you want to do some preprocess of your data before training:
+
+    [i] split your data into training, validation and test sets. This is done by providing the split ratio through the dict keyword `split_ratio`. For example, if you want to split your data into 80% training, 10% validation and 10% test sets, you can set `split_ratio=(0.8, 0.1, 0.1)`.
+    
+    [ii] as you would typically have large number of redshift points, we do dimensionality reduction on the signals by performing a principal component analysis (PCA). Provide your choice of the number of principal components through the dict keyword `n_comp`.
+
+    [iii] finally, there might be some parameters (such as minimum virial temperature) in your model that have a very wide range of values. In such cases, I would recommended to log-transforming them before training. This can be done by providing an ordered list (length equal to the number of parameters, :math:`N_{\mathrm{p}}`) of bool values. For example, in `echo21`` we have five astrophysical parameters :math:`f_{\mathrm{Ly}}, f_{\mathrm{X}}, w, f_{\mathrm{esc}}`, and :math:`T_{\mathrm{min}}^{\mathrm{vir}}`. I typically adopt log-scale for all parameters except :math:`w` in which case I would have `log=[True, True, False, True, True]`. Use the dict keyword `log` for this.
+
+All your preprocessing (and later the trained emulator) will be saved in the directory provided through the dict keyword `filepath`.
+
+To run this function set the keyword argument `load_and_preprocess=True`.
+
+Training
+--------
+
+Once you have preprocessed your data, you can train your emulator. The architecture of the neural network is a simple feed-forward fully connected network. You can provide the number of hidden layers and the number of neurons in each layer through the dict keyword `hidden_sizes`. For example, if you want to have 4 hidden layers with 512 neurons in each layer, you can set `hidden_sizes=(512,) * 4`. Other settings for training include the number of epochs (`n_epochs`), batch size (`batch_size`), and learning rate (`learning_rate`). Finally, you can set a random seed for reproducibility through the dict keyword `seed`.
+
+Once the training is done, the trained emulator will be saved in the directory provided through `filepath`. You can also choose to load a previously trained emulator by setting `train_and_save=False` and `load_and_preprocess=False` (if you have already preprocessed your data).
+
+To run this function set the keyword argument `train_and_save=True`.
+
+Post-processing
+---------------
+
+Once you have a trained emulator, you can use it to make predictions for the global 21-cm signal for any set of parameters within the range of your training data. You can also do some diagnostics to evaluate the performance of your emulator. The code will generate three figures in the `filepath` directory: (i) a histogram of RMSE on test data set, (ii) a plot showing the training and validation loss as a function of epochs, and (iii) a plot showing the predicted vs true signals.
+
+To run this function set the keyword argument `postprocess=True`.
