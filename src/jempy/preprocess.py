@@ -69,7 +69,8 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     #-------------------------------------------------------
     #For the outputs, PCA first then standardise.
     pca = PCA(n_components=n_comp).fit(signal_tr)              # fit on raw training signals (mK)
-    print("\nExplained variance:", pca.explained_variance_ratio_.sum())  # want > 0.999
+    PEV = pca.explained_variance_ratio_.sum()
+    print("\nExplained variance:", PEV)  # want > 0.999
 
     # (n_comp, n_redshifts)
     pca_components = pca.components_.astype(np.float32)
@@ -94,4 +95,4 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
 
     train_val_test_data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in train_val_test_data.items()}
     scaling_params = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in scaling_params.items()}
-    return train_val_test_data, scaling_params
+    return train_val_test_data, scaling_params, PEV

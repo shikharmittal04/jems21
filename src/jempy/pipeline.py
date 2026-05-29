@@ -1,7 +1,7 @@
 from .preprocess import preprocess
 from .training import train_emulator
 from .io import get_raw_data, save_emulator, load_emulator, load_preprocessed_data, load_preprocessing_params
-from .utils import print_banner
+from .utils import *
 from .postprocess import *
 
 default_cfg = dict(
@@ -50,7 +50,7 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
 
     if load_and_preprocess:
         params, signal, one_plus_z = get_raw_data(cfg['data_direc'])
-        train_val_test_data, scaling_params = preprocess(params, signal, one_plus_z, n_comp=cfg['n_comp'], filepath=cfg['filepath'], split_ratio=cfg['split_ratio'])
+        train_val_test_data, scaling_params, PEV = preprocess(params, signal, one_plus_z, n_comp=cfg['n_comp'], filepath=cfg['filepath'], split_ratio=cfg['split_ratio'])
     else:
         train_val_test_data = load_preprocessed_data(cfg['filepath'])
         scaling_params = load_preprocessing_params(cfg['filepath'])
@@ -83,6 +83,7 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
         plot_error_histogram(rmse, stats, cfg['filepath'])
         plot_representative_signals(rmse, stats, pred, true, one_plus_z, cfg['filepath'])
 
+    write_summary(cfg, PEV, stats, timing)
     return None
 
 def predict(cfg, params):

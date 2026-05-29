@@ -58,7 +58,7 @@ The following code more or less captures the main functionalities of this packag
       data_direc   = 'path/to/your/data/',
    )
 
-   pipeline(cfg, load_and_preprocess=True, train_and_save=True)
+   pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess=True)
 
 Save the above code as (say) ``jem.py`` and run it as
 

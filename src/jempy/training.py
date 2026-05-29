@@ -60,7 +60,7 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     n_train = params_tr.shape[0]
     total_steps = n_epochs * (n_train // batch_size)
     schedule = optax.cosine_decay_schedule(init_value=learning_rate, decay_steps=total_steps)
-    tx = optax.chain(optax.clip_by_global_norm(1.0), optax.adam(learning_rate=schedule))
+    tx = optax.chain(optax.clip_by_global_norm(1.0), optax.adamw(learning_rate=schedule, weight_decay=1e-4))
     optimizer = nnx.Optimizer(emulator, tx, wrt=nnx.Param)
 
     tr_history, val_history = [], []
