@@ -15,6 +15,9 @@ class Emulator(nnx.Module):
 
     hidden_sizes: tuple
       A tuple of nodes in the hidden layers.
+    
+    scaling_params: dict
+        A dictionary of z-score standardisation constants for parameters and signals. Also, the PCA components and mean.
 
     Return
     ------
@@ -36,12 +39,13 @@ class Emulator(nnx.Module):
         self.pca_mean           = nnx.Variable(scaling_params['pca_mean'])
         self.pcaed_signal_mean  = nnx.Variable(scaling_params['pcaed_signal_mean'])
         self.pcaed_signal_scale = nnx.Variable(scaling_params['pcaed_signal_scale'])
+        self.log_mask           = nnx.Variable(scaling_params['logs'])
         return None
 
-    def _network(self, x_n):
+    def _network(self, x):
         for layer in self.hidden:
-            x_n = self.activation(layer(x_n))
-        return self.out(x_n)
+            x = self.activation(layer(x))
+        return self.out(x)
 
     def _from_coeffs(self, std_coeffs):
         coeffs = std_coeffs * self.pcaed_signal_scale + self.pcaed_signal_mean
@@ -49,8 +53,9 @@ class Emulator(nnx.Module):
 
     def __call__(self, params):
         """Full pipeline: raw physical params -> T21(z) in physical units."""
-        x_n = (params - self.params_mean) / self.params_scale
-        return self._from_coeffs(self._network(x_n))
+        x = jnp.where(self.log_mask, jnp.log10(params), params)
+        x = (x - self.params_mean) / self.params_scale
+        return self._from_coeffs(self._network(x))
 
 
 def weighted_loss(model, params, T21_true, eps_w=1):

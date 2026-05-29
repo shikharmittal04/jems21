@@ -52,7 +52,7 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
 
     if load_and_preprocess:
         params, signal, one_plus_z = get_raw_data(cfg['data_direc'])
-        train_val_test_data, scaling_params, PEV = preprocess(params, signal, one_plus_z, n_comp=cfg['n_comp'], filepath=cfg['filepath'], split_ratio=cfg['split_ratio'])
+        train_val_test_data, scaling_params, PEV = preprocess(params, signal, one_plus_z, n_comp=cfg['n_comp'], filepath=cfg['filepath'], split_ratio=cfg['split_ratio'], logs = cfg['logs'])
     else:
         train_val_test_data = load_preprocessed_data(cfg['filepath'])
         scaling_params = load_preprocessing_params(cfg['filepath'])

@@ -24,8 +24,8 @@ def get_raw_data(data_directory):
         params_df = store["params"]
         one_plus_z = store["Z"].values
         T21 = store["T21"].values
-        xHI = store["xHI"].values
-        tau = store["tau"].values
+        #xHI = store["xHI"].values
+        #tau = store["tau"].values
 
     params = params_df.values.astype(np.float32)
     signal = T21.astype(np.float32)
@@ -65,7 +65,7 @@ def load_preprocessing_params(filepath):
         Preprocessing parameters: (params_mean, params_scale, pca_components, pca_mean, pcaed_signal_mean, pcaed_signal_scale). All are jax arrays.
     '''
     data = np.load(os.path.join(filepath, "preprocessing_params.npz"))
-    data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in data.items()}
+    data = {k: jnp.asarray(v, dtype=jnp.float32) if k!= 'logs' else jnp.asarray(v, dtype=bool) for k, v in data.items()}
 
     return data
 
@@ -116,7 +116,8 @@ def save_emulator(filepath, emulator, hidden_sizes, *, tr_hist=None, val_hist=No
     'pca_components':     np.asarray(emulator.pca_components.value),
     'pca_mean':           np.asarray(emulator.pca_mean.value),
     'pcaed_signal_mean':  np.asarray(emulator.pcaed_signal_mean.value),
-    'pcaed_signal_scale': np.asarray(emulator.pcaed_signal_scale.value)}
+    'pcaed_signal_scale': np.asarray(emulator.pcaed_signal_scale.value),
+    'logs':               np.asarray(emulator.log_mask.value, dtype=bool)}
 
     filepath = os.path.join(filepath, 'emulator.pkl')
     with open(filepath, 'wb') as f:

@@ -5,7 +5,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 import os
 
-def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1)):
+def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1), logs = None):
     '''
     Preprocess the data: split, standardise, PCA.
     
@@ -28,6 +28,9 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     
     split_ratio: tuple
         Ratio for splitting the data into training, validation, and test sets.
+
+    logs: list
+        An ordered list of boolean values indicating which parameters are log-transformed. Must be the same length as the number of parameters. If None, no log transformation is applied.
 
     Returns
     -------
@@ -61,7 +64,9 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
         
     np.savez(os.path.join(filepath,"preprocessed_data.npz"), **train_val_test_data)
 
-    # Standardize parameters (fit on train only!).
+    # Take log of the parameters and standardize (fit on train only!).
+    params_tr[:, logs] = np.log10(params_tr[:, logs])
+    
     x_scaler = StandardScaler().fit(params_tr)
 
     params_mean  = x_scaler.mean_.astype(np.float32)
@@ -91,13 +96,13 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     scaling_params = dict(
         params_mean=params_mean, params_scale=params_scale,
         pca_components=pca_components, pca_mean=pca_mean,
-        pcaed_signal_mean=pcaed_signal_mean, pcaed_signal_scale=pcaed_signal_scale,
-    )
+        pcaed_signal_mean=pcaed_signal_mean, pcaed_signal_scale=pcaed_signal_scale, logs=logs)
+    
     # Save the preprocessing parameters for later use in the inverse transform and prediction.
     np.savez(os.path.join(filepath, "preprocessing_params.npz"), **scaling_params)
     
     print("\nSaved all data to", filepath)
 
     train_val_test_data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in train_val_test_data.items()}
-    scaling_params = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in scaling_params.items()}
+    scaling_params = {k: jnp.asarray(v, dtype=jnp.float32) if k!= 'logs' else jnp.asarray(v, dtype=bool) for k, v in scaling_params.items()}
     return train_val_test_data, scaling_params, PEV

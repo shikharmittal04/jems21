@@ -34,7 +34,7 @@ def write_summary(cfg, PEV, stats, timing):
     myfile.write('Configuration:\n')
     for key, value in cfg.items():
         myfile.write(f'{key}: {value}\n')
-    myfile.write('\nExplained Variance: {:.2f}%\n'.format(PEV))
+    myfile.write('\nExplained Variance: {}\n'.format(PEV))
     myfile.write('\nTotal time: {}'.format(timing['total']))
     myfile.write('\nFirst epoch: {}'.format(timing['first_epoch']))
     myfile.write('\nPer epoch(Steady): {}'.format(timing['steady_state_per_epoch']))
