@@ -107,7 +107,7 @@ def save_emulator(filepath, emulator, hidden_sizes, *, tr_hist=None, val_hist=No
         'tr_hist':  tr_hist,
         'val_hist': val_hist,
         'timings':  timings,
-        'redshift': one_plus_z
+        'one_plus_z': one_plus_z
     }
 
     bundle['scaling_params'] = {

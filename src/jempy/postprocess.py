@@ -119,7 +119,7 @@ def plot_error_histogram(rmse, stats, savepath):
     return None
 
 
-def plot_representative_signals(rmse, stats, pred, true, z_array, savepath):
+def plot_representative_signals(rmse, stats, pred, true, one_plus_z, savepath):
     '''
     Plot the predicted vs true signals for three representative test samples: one closest to the mean error, one closest to the 95th percentile error, and the actual worst case.
 
@@ -155,8 +155,8 @@ def plot_representative_signals(rmse, stats, pred, true, z_array, savepath):
                              gridspec_kw={'height_ratios': [3, 1]})
     for col, (label, idx) in enumerate(cases):
         ax_sig, ax_res = axes[0, col], axes[1, col]
-        ax_sig.plot(z_array, true[idx], lw=2, color='b', label='True' if col==0 else None)
-        ax_sig.plot(z_array, pred[idx], ls='--', color='r', label='Predicted' if col==0 else None)
+        ax_sig.plot(one_plus_z, true[idx], lw=2, color='b', label='True' if col==0 else None)
+        ax_sig.plot(one_plus_z, pred[idx], ls='--', color='r', label='Predicted' if col==0 else None)
         ax_sig.set_ylim(-300,50)
         ax_sig.axhline(0, color='k', lw=0.5)
         ax_sig.set_title(f'{label} ({rmse[idx]:.3g} mK)', fontsize=16, pad=12)
@@ -168,7 +168,7 @@ def plot_representative_signals(rmse, stats, pred, true, z_array, savepath):
         ax_sig.tick_params(axis='both', which='minor', length=3, width=1)
         ax_sig.set_xscale('log')
 
-        ax_res.plot(z_array, pred[idx] - true[idx], color='limegreen')
+        ax_res.plot(one_plus_z, pred[idx] - true[idx], color='limegreen')
         ax_res.axhline(0, color='k', lw=0.5)
         ax_res.set_xlabel('$1+z$',fontsize=20)
         ax_res.minorticks_on()

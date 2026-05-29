@@ -44,7 +44,7 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     signal = np.asarray(signal, dtype=np.float32)
 
     #First split into train and temp (val+test), then split temp into val and test.
-    params_tr, params_tmp, signal_tr, signal_tmp = train_test_split(params, signal, test_size=split_ratio[0], random_state=42)
+    params_tr, params_tmp, signal_tr, signal_tmp = train_test_split(params, signal, test_size=1-split_ratio[0], random_state=42)
     params_val, params_te, signal_val, signal_te = train_test_split(params_tmp, signal_tmp, test_size=split_ratio[1]/(split_ratio[1] + split_ratio[2]), random_state=42)
 
     #Save data as dictionary
@@ -65,13 +65,14 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     np.savez(os.path.join(filepath,"preprocessed_data.npz"), **train_val_test_data)
 
     # Take log of the parameters and standardize (fit on train only!).
-    params_tr[:, logs] = np.log10(params_tr[:, logs])
-    
-    x_scaler = StandardScaler().fit(params_tr)
+    params_tr_log = params_tr.copy()
+    params_tr_log[:, logs] = np.log10(params_tr_log[:, logs])
+    x_scaler = StandardScaler().fit(params_tr_log)
 
     params_mean  = x_scaler.mean_.astype(np.float32)
     params_scale = x_scaler.scale_.astype(np.float32)
-
+    
+    del params_tr_log
     #-------------------------------------------------------
     #For the 21-cm signal, PCA first then standardise.
     pca = PCA(n_components=n_comp).fit(signal_tr)              # fit on raw training signals (mK)

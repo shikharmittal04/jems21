@@ -16,6 +16,7 @@ default_cfg = dict(
    patience=50,
    filepath     = 'path/to/save/emulator',
    data_direc   = 'path/to/raw/data',
+   logs         = None
 )
 
 def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = True):
@@ -85,7 +86,12 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
         plot_error_histogram(rmse, stats, cfg['filepath'])
         plot_representative_signals(rmse, stats, pred, true, one_plus_z, cfg['filepath'])
 
-    write_summary(cfg, PEV, stats, timing)
+    write_summary(
+    cfg,
+    PEV=PEV if load_and_preprocess else None,
+    stats=stats if postprocess else None,
+    timing=timing if train_and_save else None,
+    )
     return None
 
 def predict(cfg, params):

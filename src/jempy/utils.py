@@ -1,7 +1,7 @@
 import os
+from datetime import datetime
 
-def print_banner():
-    banner = """\n\033[94m
+banner = """\n\033[94m
          ██╗███████╗███╗   ███╗██████╗ ██╗   ██╗
          ██║██╔════╝████╗ ████║██╔══██╗╚██╗ ██╔╝
          ██║█████╗  ██╔████╔██║██████╔╝ ╚████╔╝ 
@@ -10,37 +10,48 @@ def print_banner():
      ╚════╝ ╚══════╝╚═╝     ╚═╝╚═╝        ╚═╝   
      Copyright (c) 2026, Shikhar Mittal. All rights reserved.
      \033[00m\n"""
+
+def print_banner():
     print(banner)
     return None
 
 
-def write_summary(cfg, PEV, stats, timing):
-    '''
-    Given the elapsed time of the code execution write the main summary of the run.
-    '''
-    sumfile = os.path.join(cfg['filepath'], "summary.txt")
-     
-    myfile = open(sumfile, "w")
-    myfile.write("""\n         ██╗███████╗███╗   ███╗██████╗ ██╗   ██╗
-         ██║██╔════╝████╗ ████║██╔══██╗╚██╗ ██╔╝
-         ██║█████╗  ██╔████╔██║██████╔╝ ╚████╔╝ 
-    ██   ██║██╔══╝  ██║╚██╔╝██║██╔═══╝   ╚██╔╝  
-    ╚█████╔╝███████╗██║ ╚═╝ ██║██║        ██║   
-     ╚════╝ ╚══════╝╚═╝     ╚═╝╚═╝        ╚═╝   
-     Copyright (c) 2026, Shikhar Mittal. All rights reserved.
-     \033[00m\n""")
+def _section(title, width=60):
+    return f"\n{'-' * width}\n{title}\n{'-' * width}"
 
-    myfile.write('\n------------------------------\n')
-    myfile.write('Configuration:\n')
-    for key, value in cfg.items():
-        myfile.write(f'{key}: {value}\n')
-    myfile.write('\nExplained Variance: {}\n'.format(PEV))
-    myfile.write('\nTotal time: {}'.format(timing['total']))
-    myfile.write('\nFirst epoch: {}'.format(timing['first_epoch']))
-    myfile.write('\nPer epoch(Steady): {}'.format(timing['steady_state_per_epoch']))
-    myfile.write('\n\nTest-set per-sample RMSE (mK):')
-    myfile.write('\n  mean = {:.4g}'.format(stats['mean']))
-    myfile.write('\n  95th = {:.4g}'.format(stats['p95']))
-    myfile.write('\n  max  = {:.4g}'.format(stats['max']))
-    myfile.write('\n')
+def write_summary(cfg, PEV=None, stats=None, timing=None):
+    """Write a human-readable run summary to summary.txt."""
+    sumfile = os.path.join(cfg['filepath'], "summary.txt")
+
+    key_width = max(len(k) for k in cfg)
+    cfg_lines = "\n".join(f"  {k:<{key_width}} : {v}" for k, v in cfg.items())
+
+    parts = [
+        banner,
+        f"Run at: {datetime.now():%Y-%m-%d %H:%M:%S}",
+        _section("Configuration"),
+        cfg_lines,
+    ]
+    if PEV is not None:
+        parts += [_section("Preprocessing"),
+                  f"  Explained variance : {PEV:.4f} %"]
+    if timing is not None:
+        parts += [
+            _section("Timing"),
+            f"  Total                   : {timing['total']:.1f} s",
+            f"  First epoch (incl JIT)  : {timing['first_epoch']:.2f} s",
+            f"  Steady-state per epoch  : {timing['steady_state_per_epoch']:.3f} s",
+        ]
+    if stats is not None:
+        parts += [
+            _section("Test-set per-sample RMSE [mK]"),
+            f"  mean : {stats['mean']:.4g}",
+            f"  95th : {stats['p95']:.4g}",
+            f"  max  : {stats['max']:.4g}",
+        ]
+    parts.append("")   # trailing newline
+
+    with open(sumfile, "w") as f:
+        f.write("\n".join(parts))
+
     return None

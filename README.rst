@@ -47,15 +47,18 @@ The following code more or less captures the main functionalities of this packag
 
    # --- config ---
    cfg = dict(
-      n_comp       = 10,
-      split_ratio  = (0.8, 0.1, 0.1),
-      hidden_sizes = (512,) * 4,
-      n_epochs     = 200,
-      batch_size   = 16,
-      learning_rate=1e-3,
-      seed=0, log_every=10,
-      filepath     = 'your/desired/path/to/outputs/',
-      data_direc   = 'path/to/your/data/',
+   n_comp       = 30,
+   split_ratio  = (0.8, 0.1, 0.1),
+   hidden_sizes = (256,) * 4,
+   n_epochs     = 500,
+   batch_size   = 64,
+   learning_rate=3e-3,
+   wd           = 1e-4,
+   seed=0,
+   patience=50,
+   logs = [False, False, False, False, False, False, False, True, True, False, True, True],
+   filepath     = 'your/desired/path/to/outputs/',
+   data_direc   = 'path/to/your/data/',
    )
 
    pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess=True)
