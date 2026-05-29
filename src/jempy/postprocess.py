@@ -157,7 +157,7 @@ def plot_representative_signals(rmse, stats, pred, true, z_array, savepath):
         ax_sig, ax_res = axes[0, col], axes[1, col]
         ax_sig.plot(z_array, true[idx], lw=2, color='b', label='True' if col==0 else None)
         ax_sig.plot(z_array, pred[idx], ls='--', color='r', label='Predicted' if col==0 else None)
-        ax_sig.set_ylim(-250,50)
+        ax_sig.set_ylim(-300,50)
         ax_sig.axhline(0, color='k', lw=0.5)
         ax_sig.set_title(f'{label} ({rmse[idx]:.3g} mK)', fontsize=16, pad=12)
         if col==0: ax_sig.legend(fontsize=14, frameon= False) 

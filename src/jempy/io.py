@@ -148,13 +148,13 @@ def load_emulator(filepath):
     arch = b['arch']
 
     # Instantiate with the real scaling constants from the bundle.
-    model = Emulator(
+    emulator = Emulator(
         n_in=arch['n_in'], n_out=arch['n_out'], hidden_sizes=arch['hidden_sizes'],
         scaling_params=b['scaling_params'], rngs=nnx.Rngs(0),
     )
 
     # Split into (graphdef, trainable Params, everything-else).
-    graphdef, abstract_params, scaling_state = nnx.split(model, nnx.Param, ...)
+    graphdef, abstract_params, scaling_state = nnx.split(emulator, nnx.Param, ...)
 
     # Fill the abstract Param state with the saved weights.
     nnx.replace_by_pure_dict(abstract_params, b['nn_state'])

@@ -11,7 +11,9 @@ default_cfg = dict(
    n_epochs     = 200,
    batch_size   = 16,
    learning_rate=1e-3,
+   wd           = 1e-4,
    seed=0,
+   patience=50,
    filepath     = 'path/to/save/emulator',
    data_direc   = 'path/to/raw/data',
 )
@@ -60,7 +62,7 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
     if train_and_save:
         emulator, tr_hist, val_hist, timing = train_emulator(
             train_val_test_data, scaling_params,
-            hidden_sizes=cfg['hidden_sizes'], n_epochs=cfg['n_epochs'], batch_size=cfg['batch_size'], learning_rate=cfg['learning_rate'], seed=cfg['seed'])
+            hidden_sizes=cfg['hidden_sizes'], n_epochs=cfg['n_epochs'], batch_size=cfg['batch_size'], learning_rate=cfg['learning_rate'], wd=cfg['wd'], seed=cfg['seed'], patience=cfg['patience'])
 
         save_emulator(cfg['filepath'], emulator, hidden_sizes=cfg['hidden_sizes'],
                         tr_hist=tr_hist, val_hist=val_hist, timings=timing, one_plus_z=one_plus_z)

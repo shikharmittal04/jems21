@@ -15,7 +15,7 @@ def _train_step(emulator, optimizer, params, T21):
     return loss
 
 
-def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,) * 4,  n_epochs=200, batch_size=16, learning_rate=1e-3, seed=0):
+def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,) * 4,  n_epochs=200, batch_size=16, learning_rate=1e-3, wd=1e-4, seed=0, patience=50):
     """
     Train the emulator.
 
@@ -39,8 +39,14 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     learning_rate: float
         Initial learning rate for the Adam optimizer.
     
+    wd: float
+        Weight decay for the AdamW optimizer.
+
     seed: int
         Random seed for reproducibility.
+
+    patience: int
+        Number of epochs to wait for improvement in validation loss before early stopping.
 
     Returns
     -------
@@ -60,7 +66,7 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     n_train = params_tr.shape[0]
     total_steps = n_epochs * (n_train // batch_size)
     schedule = optax.cosine_decay_schedule(init_value=learning_rate, decay_steps=total_steps)
-    tx = optax.chain(optax.clip_by_global_norm(1.0), optax.adamw(learning_rate=schedule, weight_decay=1e-4))
+    tx = optax.chain(optax.clip_by_global_norm(1.0), optax.adamw(learning_rate=schedule, weight_decay=wd))
     optimizer = nnx.Optimizer(emulator, tx, wrt=nnx.Param)
 
     tr_history, val_history = [], []
@@ -70,6 +76,10 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     epoch_times = []
     t_start = time.perf_counter()
 
+    best_val   = float('inf')
+    best_state = None
+    no_improve = 0
+    
     epoch_iter = tqdm(range(n_epochs), desc="Indoctrinating", disable=False)
     for epoch in epoch_iter:
         t0 = time.perf_counter()
@@ -88,6 +98,15 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
         tr_history.append(tr_loss)
         val_history.append(val_loss)
 
+        if val_loss < best_val:
+            best_val   = val_loss
+            _, current_state, _ = nnx.split(emulator, nnx.Param, ...)        # snapshot at best epoch
+            best_state    = nnx.to_pure_dict(current_state)
+            no_improve    = 0
+        else:
+            no_improve += 1
+            if no_improve >= patience:
+                break
         epoch_times.append(time.perf_counter() - t0)
 
         #This will update losses in realtime. 
@@ -108,4 +127,9 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     'steady_state_per_epoch': steady_state,
     'epoch_times': np.asarray(epoch_times),
     }
+
+    graphdef, abstract_params, scaling_state = nnx.split(emulator, nnx.Param, ...)
+    nnx.replace_by_pure_dict(abstract_params, best_state)
+    emulator = nnx.merge(graphdef, abstract_params, scaling_state)
+
     return emulator, np.asarray(tr_history), np.asarray(val_history), timing

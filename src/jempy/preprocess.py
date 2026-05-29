@@ -40,6 +40,7 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     params = np.asarray(params, dtype=np.float32)
     signal = np.asarray(signal, dtype=np.float32)
 
+    #First split into train and temp (val+test), then split temp into val and test.
     params_tr, params_tmp, signal_tr, signal_tmp = train_test_split(params, signal, test_size=split_ratio[0], random_state=42)
     params_val, params_te, signal_val, signal_te = train_test_split(params_tmp, signal_tmp, test_size=split_ratio[1]/(split_ratio[1] + split_ratio[2]), random_state=42)
 
@@ -67,7 +68,7 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     params_scale = x_scaler.scale_.astype(np.float32)
 
     #-------------------------------------------------------
-    #For the outputs, PCA first then standardise.
+    #For the 21-cm signal, PCA first then standardise.
     pca = PCA(n_components=n_comp).fit(signal_tr)              # fit on raw training signals (mK)
     PEV = pca.explained_variance_ratio_.sum()
     print("\nExplained variance:", PEV)  # want > 0.999
@@ -78,6 +79,10 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     pca_mean   = pca.mean_.astype(np.float32)          
 
     pcaed_signal_tr_p  = pca.transform(signal_tr)
+
+    recon = pca.inverse_transform(pca.transform(signal_te))
+    floor = np.mean(np.sqrt(np.mean((recon - signal_te)**2, axis=1)))
+    print(f"\nAdditional diagnostics:\nPCA-only RMSE floor on test set: {floor:.3f} mK")
 
     # Standardize the PCA coefficients — they have very different scales
     pcaed_signal_mean = pcaed_signal_tr_p.mean(axis=0).astype(np.float32)
