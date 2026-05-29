@@ -5,7 +5,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 import os
 
-def preprocess(params, signal, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1)):
+def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1)):
     '''
     Preprocess the data: split, standardise, PCA.
     
@@ -17,6 +17,9 @@ def preprocess(params, signal, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1)):
     signal: numpy array
         Output array in shape (n_samples, n_redshifts).
     
+    one_plus_z: numpy array
+        Array of 1+z values corresponding to the redshifts in the signal, shape (n_redshifts,).
+        
     n_comp: int
         Number of PCA components to keep.
     
@@ -47,7 +50,8 @@ def preprocess(params, signal, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1)):
         "params_te": params_te,
         "signal_tr": signal_tr,
         "signal_val": signal_val,
-        "signal_te": signal_te
+        "signal_te": signal_te,
+        "one_plus_z": one_plus_z
     }
 
     if os.path.isdir(filepath)==False:

@@ -44,7 +44,7 @@ def load_preprocessed_data(filepath):
     Returns
     -------
     dict
-        Preprocessed training, validation, and test data: (params_tr, params_val, params_te, signal_tr, signal_val, signal_te). All are jax arrays.
+        Preprocessed training, validation, and test data: (params_tr, params_val, params_te, signal_tr, signal_val, signal_te, one_plus_z). All are jax arrays.
     '''
     data = np.load(os.path.join(filepath, "preprocessed_data.npz"))
     data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in data.items()}
@@ -93,7 +93,8 @@ def save_emulator(filepath, emulator, hidden_sizes, *, tr_hist=None, val_hist=No
     timings: dict
         Timing information, optional.
     '''
-    _, state = nnx.split(emulator)
+    _, state, _ = nnx.split(emulator, nnx.Param, ...)
+    
     arch = {
         'n_in':  emulator.params_mean.value.shape[0],
         'n_out': emulator.pca_components.value.shape[0],

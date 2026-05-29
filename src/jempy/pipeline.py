@@ -50,10 +50,11 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
 
     if load_and_preprocess:
         params, signal, one_plus_z = get_raw_data(cfg['data_direc'])
-        train_val_test_data, scaling_params = preprocess(params, signal, n_comp=cfg['n_comp'], filepath=cfg['filepath'], split_ratio=cfg['split_ratio'])
+        train_val_test_data, scaling_params = preprocess(params, signal, one_plus_z, n_comp=cfg['n_comp'], filepath=cfg['filepath'], split_ratio=cfg['split_ratio'])
     else:
         train_val_test_data = load_preprocessed_data(cfg['filepath'])
         scaling_params = load_preprocessing_params(cfg['filepath'])
+        one_plus_z = train_val_test_data['one_plus_z']
 
 
     if train_and_save:
@@ -65,19 +66,18 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
                         tr_hist=tr_hist, val_hist=val_hist, timings=timing, one_plus_z=one_plus_z)
     
     if postprocess:
-        if load_and_preprocess is False: train_val_test_data = load_preprocessed_data(cfg['filepath'])
         if train_and_save is False:
             emulator, meta = load_emulator(cfg['filepath'])
             tr_hist = meta['tr_hist']
             val_hist= meta['val_hist']
-            #one_plus_z= meta['redshift']
+            one_plus_z= meta['redshift']
 
         rmse, stats, pred, true = compute_test_errors(emulator, train_val_test_data['params_te'], train_val_test_data['signal_te'])
 
         print("Test-set per-sample RMSE (mK):")
         print(f"  mean = {stats['mean']:.4g}")
         print(f"  95th = {stats['p95']:.4g}")
-        print(f"  max  = {stats['max']:.4g}")
+        print(f"  max  = {stats['max']:.4g}\n")
 
         plot_losses(tr_hist, val_hist, cfg['filepath'])
         plot_error_histogram(rmse, stats, cfg['filepath'])
