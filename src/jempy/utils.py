@@ -29,9 +29,9 @@ def print_banner():
 def _section(title, width=60):
     return f"\n{'-' * width}\n{title}\n{'-' * width}"
 
-def write_summary(cfg, PEV=None, stats=None, timing=None):
+def write_summary(cfg, evr=None, stats=None, timing=None):
     """Write a human-readable run summary to summary.txt."""
-    sumfile = os.path.join(cfg['filepath'], "summary.txt")
+    sumfile = os.path.join(cfg['output_direc'], "summary.txt")
 
     key_width = max(len(k) for k in cfg)
     cfg_lines = "\n".join(f"  {k:<{key_width}} : {v}" for k, v in cfg.items())
@@ -42,9 +42,9 @@ def write_summary(cfg, PEV=None, stats=None, timing=None):
         _section("Configuration"),
         cfg_lines,
     ]
-    if PEV is not None:
+    if evr is not None:
         parts += [_section("Preprocessing"),
-                  f"  Explained variance : {PEV:.4f} %"]
+                  f"  Explained variance : {evr:.5f}"]
     if timing is not None:
         parts += [
             _section("Timing"),

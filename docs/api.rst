@@ -21,3 +21,7 @@ API Reference
 
 .. automodule:: jempy.pipeline
     :members:
+
+.. automodule:: jempy.predict
+.. autoclass:: Predictor
+    :members:

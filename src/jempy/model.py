@@ -52,7 +52,20 @@ class Emulator(nnx.Module):
         return coeffs @ self.pca_components + self.pca_mean
 
     def __call__(self, params):
-        """Full pipeline: raw physical params -> T21(z) in physical units."""
+        """
+        Full pipeline: raw physical params -> T21(z) in physical units.
+        
+        Arguments
+        ---------
+        params: jax.numpy array
+            Array of shape (n_samples, n_parameters) containing the input parameters in physical units.
+        
+        Returns
+        -------
+        jax.numpy array
+            Array of shape (n_samples, n_z) containing the predicted T21 values in physical units.
+        
+        """
         x = jnp.where(self.log_mask, jnp.log10(params), params)
         x = (x - self.params_mean) / self.params_scale
         return self._from_coeffs(self._network(x))

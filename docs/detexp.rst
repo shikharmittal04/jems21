@@ -6,7 +6,7 @@ In-depth usage
 General comments
 ----------------
 
-In ``jempy`` all configuration settings for preprocessing your data and neural network architecture are provided through a dictionary (``cfg``). I have designed the package in such a manner that all the functions from loading to postprocessing can be accessed through the :func:`pipeline`. Once this is done, you can make new predictions using the module :mod:`predict`. In the following sections let us go through each of the steps one-by-one.
+In ``jempy`` all configuration settings for preprocessing your data and neural network architecture are provided through a dictionary (``cfg``). I have designed the package in such a manner that all the functions from loading to postprocessing can be accessed through the :func:`pipeline`. Once this is done, you can make new predictions using the module :mod:`predict`. Check out the `example <https://github.com/shikharmittal04/jempy/tree/master/example>`_ folder which has a small dataset and a tutorial notebook to help you get started. In the following sections let us go through each of the steps one-by-one.
 
 Dataset and Pre-processing
 --------------------------

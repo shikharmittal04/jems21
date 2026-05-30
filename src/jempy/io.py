@@ -161,4 +161,5 @@ def load_emulator(output_direc):
     nnx.replace_by_pure_dict(abstract_params, b['nn_state'])
 
     # Merge back: graphdef + restored weights + untouched scaling state.
+    print('Done.\n')
     return nnx.merge(graphdef, abstract_params, scaling_state), b

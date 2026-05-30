@@ -9,35 +9,35 @@
      Copyright (c) 2026, Shikhar Mittal. All rights reserved.
      
 
-Run at: 2026-05-30 13:27:10
+Run at: 2026-05-30 20:38:32
 
 ------------------------------------------------------------
 Configuration
 ------------------------------------------------------------
-  n_comp        : 15
-  logs          : [True, True, False, True, True]
-  split_ratio   : (0.6, 0.2, 0.2)
-  hidden_sizes  : (256, 256, 256, 256)
-  n_epochs      : 500
-  batch_size    : 10
-  learning_rate : 0.003
-  wd            : 0.0001
-  seed          : 0
-  patience      : 50
-  filepath      : ./outputs
-  data_direc    : example_dataset
+  n_comp          : 15
+  logs            : [True, True, False, True, True]
+  split_ratio     : (0.6, 0.2, 0.2)
+  hidden_sizes    : (256, 256, 256, 256)
+  n_epochs        : 500
+  batch_size      : 10
+  learning_rate   : 0.003
+  wd              : 0.0001
+  seed            : 0
+  patience        : 50
+  output_direc    : ./outputs
+  path_to_dataset : example_dataset/echo_output.h5
 
 ------------------------------------------------------------
 Preprocessing
 ------------------------------------------------------------
-  Explained variance : 1.0000 %
+  Explained variance : 0.99997
 
 ------------------------------------------------------------
 Timing
 ------------------------------------------------------------
-  Total                   : 10.2 s
-  First epoch (incl JIT)  : 7.07 s
-  Steady-state per epoch  : 0.028 s
+  Total                   : 9.0 s
+  First epoch (incl JIT)  : 5.62 s
+  Steady-state per epoch  : 0.031 s
 
 ------------------------------------------------------------
 Test-set per-sample RMSE [mK]

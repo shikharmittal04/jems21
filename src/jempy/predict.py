@@ -27,7 +27,7 @@ class Predictor:
         Arguments
         ---------
         params : array
-            Parameters for the emulator.
+            Parameters for the emulator. It can be 1D (n_parameters,) or 2D (n_samples, n_parameters).
         
         one_plus_z : float, optional
             Redshifts (:math:`1+z`) for which to predict the signal. Default is None, which means to predict on the native grid.
@@ -35,7 +35,7 @@ class Predictor:
         Returns
         -------
         signal : jnp.ndarray
-            Predicted 21-cm signal.
+            Predicted 21-cm signal. Shape is (n_z,) if input params is 1D, or (n_samples, n_z) if input params is 2D. The redshift grid is determined by `one_plus_z` argument.
         '''
         signal = self.emulator(params)                    # (..., n_z) on native grid
         if one_plus_z is None:
