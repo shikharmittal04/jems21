@@ -81,6 +81,7 @@ def plot_losses(tr_history, val_history, savepath):
     ax.yaxis.set_ticks_position('both')
     ax.xaxis.set_ticks_position('both')
     fig.savefig(os.path.join(savepath, 'loss.pdf'))
+    plt.close(fig)
     return None
 
 
@@ -115,7 +116,7 @@ def plot_error_histogram(rmse, stats, savepath):
     ax.yaxis.set_ticks_position('both')
     ax.xaxis.set_ticks_position('both')
     fig.savefig(os.path.join(savepath, 'error_dist.pdf'))
-
+    plt.close(fig)
     return None
 
 
@@ -183,4 +184,5 @@ def plot_representative_signals(rmse, stats, pred, true, one_plus_z, savepath):
     axes[1, 0].set_ylabel(r'$\Delta T_{21}$ (mK)',fontsize=20)
     fig.tight_layout()
     fig.savefig(os.path.join(savepath, 'quality.pdf'))
+    plt.close(fig)
     return None

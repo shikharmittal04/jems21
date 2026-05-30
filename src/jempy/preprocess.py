@@ -43,6 +43,9 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     params = np.asarray(params, dtype=np.float32)
     signal = np.asarray(signal, dtype=np.float32)
 
+    if params.shape[0] != signal.shape[0]:
+        raise ValueError("Number of samples in params and signal must match.")
+
     #First split into train and temp (val+test), then split temp into val and test.
     params_tr, params_tmp, signal_tr, signal_tmp = train_test_split(params, signal, test_size=1-split_ratio[0], random_state=42)
     params_val, params_te, signal_val, signal_te = train_test_split(params_tmp, signal_tmp, test_size=split_ratio[1]/(split_ratio[1] + split_ratio[2]), random_state=42)
@@ -65,6 +68,10 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     np.savez(os.path.join(filepath,"preprocessed_data.npz"), **train_val_test_data)
 
     # Take log of the parameters and standardize (fit on train only!).
+    n_params = params.shape[1]
+    if logs is None:
+        logs = [False] * n_params
+    
     params_tr_log = params_tr.copy()
     params_tr_log[:, logs] = np.log10(params_tr_log[:, logs])
     x_scaler = StandardScaler().fit(params_tr_log)

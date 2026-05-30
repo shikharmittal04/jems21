@@ -7,9 +7,17 @@ API Reference
 .. autofunction:: preprocess
 
 .. automodule:: jempy.model
+.. autoclass:: Emulator
+    :members:
+
+.. autofunction:: loss_func
+
 
 .. automodule:: jempy.training
+    :members:
 
 .. automodule:: jempy.io
+    :members:
 
 .. automodule:: jempy.pipeline
+    :members:

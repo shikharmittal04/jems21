@@ -21,19 +21,19 @@ default_cfg = dict(
 
 def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = True):
     '''
-    Run the full pipeline: get data, preprocess, train, save.
+    Run the full pipeline: get data, preprocess, train, save, and postprocess.
     
     Arguments
     ---------
     cfg: dict
         Configuration dictionary containing all necessary parameters and filepaths. E.g.:
-        cfg = dict(n_comp = 10, split_ratio = (0.8, 0.1, 0.1), hidden_sizes = (8, 8), n_epochs = 200, batch_size = 16, learning_rate=1e-3, seed=0, log_every=10, filepath = 'path/to/save/emulator', data_direc = 'path/to/raw/data')
+        ``cfg = dict(n_comp = 10, split_ratio = (0.8, 0.1, 0.1), logs = [True, False, False], hidden_sizes = (8, 8), n_epochs = 200, batch_size = 16, learning_rate=1e-3, wd=1e-4, seed=0, patience=50, filepath = 'path/to/save/emulator', data_direc = 'path/to/raw/data')``
 
-        For `data_direc`, see API of :func:`get_raw_data`.
+        For ``data_direc``, see API of :func:`get_raw_data`.
 
-        For `n_comp`, `split_ratio`, and `filepath`, see API of :func:`preprocess`.
+        For ``n_comp``, ``split_ratio``, ``logs``, and ``filepath``, see API of :func:`preprocess`.
         
-        For `hidden_sizes`, `n_epochs`, `batch_size`, `learning_rate`, `seed`, and `log_every`, see API of :func:`train_emulator`.
+        For ``hidden_sizes``, ``n_epochs``, ``batch_size``, ``learning_rate``, ``wd``, ``seed``, and ``patience``, see API of :func:`train_emulator`.
     
     load_and_preprocess: bool
         Load the data and preprocess (such as standardisation). Default: True
@@ -73,7 +73,7 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
             emulator, meta = load_emulator(cfg['filepath'])
             tr_hist = meta['tr_hist']
             val_hist= meta['val_hist']
-            one_plus_z= meta['redshift']
+            one_plus_z= meta['one_plus_z']
 
         rmse, stats, pred, true = compute_test_errors(emulator, train_val_test_data['params_te'], train_val_test_data['signal_te'])
 
@@ -106,9 +106,9 @@ def predict(cfg, params):
     Returns
     -------
     jax array
-        Predicted signal in shape (n_samples, n_redshifts), in physical units (K or mK).
+        Predicted signal in shape (n_samples, n_redshifts), in physical units (mK).
     '''
     emulator, _ = load_emulator(cfg['filepath'])
     signal = emulator(params)
     
-    raise signal
+    return signal

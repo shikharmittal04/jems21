@@ -8,21 +8,21 @@ class Emulator(nnx.Module):
     Arguments
     ---------
     n_in: int
-      Number of parameters (e.g. astrophysical parameters).
+        Number of parameters (e.g. astrophysical parameters).
 
     n_out: int
-      Number of PCA components.
+        Number of PCA components.
 
     hidden_sizes: tuple
-      A tuple of nodes in the hidden layers.
+        A tuple of nodes in the hidden layers.
     
     scaling_params: dict
-        A dictionary of z-score standardisation constants for parameters and signals. Also, the PCA components and mean.
+        A dictionary of z-score standardisation constants for parameters and signals. Also, the PCA components and mean. It should also contain a boolean mask for which parameters to log-transform before standardisation.
 
     Return
     ------
     float
-      Predicted T21 for each redshift bin. Shape is (n_samples, n_z).
+        Predicted T21 for each redshift bin. Shape is (n_samples, n_z).
     '''
     def __init__(self, n_in, n_out, hidden_sizes, scaling_params, *, activation=jax.nn.silu, rngs: nnx.Rngs):
         # --- trainable network ---
@@ -58,7 +58,7 @@ class Emulator(nnx.Module):
         return self._from_coeffs(self._network(x))
 
 
-def weighted_loss(model, params, T21_true, eps_w=1):
+def loss_func(model, params, T21_true, eps_w=1):
     """
     Weighted Loss function. Weights are proportional to the absolute value of T21, which gives more importance to epochs where the signal is stronger.
 
@@ -76,7 +76,7 @@ def weighted_loss(model, params, T21_true, eps_w=1):
     Return
     ------
     float
-        Weighted MSE loss in physical units (K or mK accordingly as T21 is in K or mK).
+        Weighted MSE loss in physical units (mK).
     """
     T21_pred = model(params)
     w   = jnp.abs(T21_true) + eps_w

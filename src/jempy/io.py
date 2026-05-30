@@ -13,7 +13,7 @@ def get_raw_data(data_directory):
     Arguments
     ---------
     data_directory: str
-        Directory where the raw data file (echo_output.h5) is located.
+        Directory where the raw data file (``dataset.h5``) is located.
 
     Returns
     -------
@@ -44,7 +44,7 @@ def load_preprocessed_data(filepath):
     Returns
     -------
     dict
-        Preprocessed training, validation, and test data: (params_tr, params_val, params_te, signal_tr, signal_val, signal_te, one_plus_z). All are jax arrays.
+        Preprocessed training, validation, and test data: (params_tr, params_val, params_te, signal_tr, signal_val, signal_te, one_plus_z). All are JAX arrays.
     '''
     data = np.load(os.path.join(filepath, "preprocessed_data.npz"))
     data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in data.items()}
@@ -62,7 +62,7 @@ def load_preprocessing_params(filepath):
     Returns
     -------
     dict
-        Preprocessing parameters: (params_mean, params_scale, pca_components, pca_mean, pcaed_signal_mean, pcaed_signal_scale). All are jax arrays.
+        Preprocessing parameters: (params_mean, params_scale, pca_components, pca_mean, pcaed_signal_mean, pcaed_signal_scale, logs). All are JAX arrays.
     '''
     data = np.load(os.path.join(filepath, "preprocessing_params.npz"))
     data = {k: jnp.asarray(v, dtype=jnp.float32) if k!= 'logs' else jnp.asarray(v, dtype=bool) for k, v in data.items()}

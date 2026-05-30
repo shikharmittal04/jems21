@@ -1,7 +1,7 @@
 import os
 from datetime import datetime
 
-banner = """\n\033[94m
+banner_1 = """\n\033[94m
          ██╗███████╗███╗   ███╗██████╗ ██╗   ██╗
          ██║██╔════╝████╗ ████║██╔══██╗╚██╗ ██╔╝
          ██║█████╗  ██╔████╔██║██████╔╝ ╚████╔╝ 
@@ -11,8 +11,18 @@ banner = """\n\033[94m
      Copyright (c) 2026, Shikhar Mittal. All rights reserved.
      \033[00m\n"""
 
+banner_2 = """\n
+         ██╗███████╗███╗   ███╗██████╗ ██╗   ██╗
+         ██║██╔════╝████╗ ████║██╔══██╗╚██╗ ██╔╝
+         ██║█████╗  ██╔████╔██║██████╔╝ ╚████╔╝ 
+    ██   ██║██╔══╝  ██║╚██╔╝██║██╔═══╝   ╚██╔╝  
+    ╚█████╔╝███████╗██║ ╚═╝ ██║██║        ██║   
+     ╚════╝ ╚══════╝╚═╝     ╚═╝╚═╝        ╚═╝   
+     Copyright (c) 2026, Shikhar Mittal. All rights reserved.
+     \n"""
+
 def print_banner():
-    print(banner)
+    print(banner_1)
     return None
 
 
@@ -27,7 +37,7 @@ def write_summary(cfg, PEV=None, stats=None, timing=None):
     cfg_lines = "\n".join(f"  {k:<{key_width}} : {v}" for k, v in cfg.items())
 
     parts = [
-        banner,
+        banner_2,
         f"Run at: {datetime.now():%Y-%m-%d %H:%M:%S}",
         _section("Configuration"),
         cfg_lines,

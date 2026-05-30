@@ -52,13 +52,13 @@ The following code more or less captures the main functionalities of this packag
    hidden_sizes = (256,) * 4,
    n_epochs     = 500,
    batch_size   = 64,
-   learning_rate=3e-3,
+   learning_rate= 3e-3,
    wd           = 1e-4,
-   seed=0,
-   patience=50,
-   logs = [False, False, False, False, False, False, False, True, True, False, True, True],
+   seed         = 0,
+   patience     = 50,
+   logs         = None,
    filepath     = 'your/desired/path/to/outputs/',
-   data_direc   = 'path/to/your/data/',
+   data_direc   = 'path/to/your/input/data/',
    )
 
    pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess=True)
@@ -69,7 +69,7 @@ Save the above code as (say) ``jem.py`` and run it as
 
     python jem.py
 
-Running the above will generate several files in `filepath` which will contain trained emulator. For a more in-depth usage see the documentation.
+Running the above will generate several files in ``filepath`` which will contain trained emulator. For a more in-depth usage see the documentation.
 
 Documentation
 -------------

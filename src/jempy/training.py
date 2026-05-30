@@ -5,12 +5,12 @@ from flax import nnx
 import optax
 import numpy as np
 from tqdm.auto import tqdm
-from .model import Emulator, weighted_loss
+from .model import Emulator, loss_func
 
 
 @nnx.jit
 def _train_step(emulator, optimizer, params, T21):
-    loss, grads = nnx.value_and_grad(weighted_loss)(emulator, params, T21)
+    loss, grads = nnx.value_and_grad(loss_func)(emulator, params, T21)
     optimizer.update(emulator, grads)
     return loss
 
@@ -22,10 +22,10 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     Arguments
     ---------
     train_val_test_data: dict
-        A dict containing the training and validation data, with keys 'params_tr', 'signal_tr', 'params_val', 'signal_val'. All are jax arrays.
+        A dict containing the training and validation data, with keys 'params_tr', 'signal_tr', 'params_val', 'signal_val'. All are JAX arrays.
     
     scaling_params: dict
-        A dict containing the six scaling (`JAX`) arrays.
+        A dict containing the six scaling (JAX) arrays.
     
     hidden_sizes: tuple
         The architecture of the hidden layers, e.g. (512, 512, 512, 512).
@@ -51,7 +51,7 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     Returns
     -------
     tuple
-        (emulator, tr_history, val_history, timing) where `emulator` is the trained Emulator object, and `tr_history` and `val_history` are numpy arrays containing the training and validation loss (in K or mK) history over epochs. `timing` is a dictionary containing timing information.
+        (emulator, tr_history, val_history, timing) where ``emulator`` is the trained Emulator object, and ``tr_history`` and ``val_history`` are numpy arrays containing the training and validation loss (in mK) history over epochs. ``timing`` is a dictionary containing timing information.
     """
     params_tr = train_val_test_data['params_tr']
     signal_tr = train_val_test_data['signal_tr']
@@ -94,7 +94,7 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
                                       params_tr[idx], signal_tr[idx]))
 
         tr_loss  = float(jnp.mean(jnp.stack(losses)))
-        val_loss = float(weighted_loss(emulator, params_val, signal_val))
+        val_loss = float(loss_func(emulator, params_val, signal_val))
         tr_history.append(tr_loss)
         val_history.append(val_loss)
 
