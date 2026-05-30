@@ -48,7 +48,7 @@ def compute_test_errors(emulator, params_te, signal_te):
     return rmse, stats, pred, true
 
 
-def plot_losses(tr_history, val_history, savepath):
+def plot_losses(tr_history, val_history, output_direc):
     '''
     Plot training and validation losses over epochs.
 
@@ -60,7 +60,7 @@ def plot_losses(tr_history, val_history, savepath):
     val_history: list or array
         Validation loss history, length n_epochs.
     
-    savepath: str
+    output_direc: str
         Directory to save the plot.
     '''
     fig,ax=plt.subplots(figsize=(8.3,7.3),dpi=300)
@@ -80,12 +80,12 @@ def plot_losses(tr_history, val_history, savepath):
     #ax.set_aspect(1.0/ax.get_data_ratio(), adjustable='box')
     ax.yaxis.set_ticks_position('both')
     ax.xaxis.set_ticks_position('both')
-    fig.savefig(os.path.join(savepath, 'loss.pdf'))
+    fig.savefig(os.path.join(output_direc, 'loss.pdf'))
     plt.close(fig)
     return None
 
 
-def plot_error_histogram(rmse, stats, savepath):
+def plot_error_histogram(rmse, stats, output_direc):
     '''
     Plot histogram of per-sample RMSE on the test set, with vertical lines for mean, 95th percentile, and max.
 
@@ -97,7 +97,7 @@ def plot_error_histogram(rmse, stats, savepath):
     stats: dict
         Summary statistics with keys 'mean', 'p95', and 'max'.
 
-    savepath: str
+    output_direc: str
         Directory to save the plot.
     '''
     fig,ax=plt.subplots(figsize=(8.3,7.3),dpi=300)
@@ -115,12 +115,12 @@ def plot_error_histogram(rmse, stats, savepath):
     ax.set_aspect(1.0/ax.get_data_ratio(), adjustable='box')
     ax.yaxis.set_ticks_position('both')
     ax.xaxis.set_ticks_position('both')
-    fig.savefig(os.path.join(savepath, 'error_dist.pdf'))
+    fig.savefig(os.path.join(output_direc, 'error_dist.pdf'))
     plt.close(fig)
     return None
 
 
-def plot_representative_signals(rmse, stats, pred, true, one_plus_z, savepath):
+def plot_representative_signals(rmse, stats, pred, true, one_plus_z, output_direc):
     '''
     Plot the predicted vs true signals for three representative test samples: one closest to the mean error, one closest to the 95th percentile error, and the actual worst case.
 
@@ -141,7 +141,7 @@ def plot_representative_signals(rmse, stats, pred, true, one_plus_z, savepath):
     z_array: jax array
         Array of redshift values (1+z) corresponding to the signal, shape (n_redshifts,).
     
-    savepath: str
+    output_direc: str
         Directory to save the plot.
     '''
     idx_mean = int(np.argmin(np.abs(rmse - stats['mean'])))   # closest to mean error
@@ -183,6 +183,6 @@ def plot_representative_signals(rmse, stats, pred, true, one_plus_z, savepath):
     axes[0, 0].set_ylabel(r'$T_{21}$ (mK)',fontsize=20)
     axes[1, 0].set_ylabel(r'$\Delta T_{21}$ (mK)',fontsize=20)
     fig.tight_layout()
-    fig.savefig(os.path.join(savepath, 'quality.pdf'))
+    fig.savefig(os.path.join(output_direc, 'quality.pdf'))
     plt.close(fig)
     return None

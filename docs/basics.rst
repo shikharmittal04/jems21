@@ -57,8 +57,8 @@ The following code more or less captures the main functionalities of this packag
    seed         = 0,
    patience     = 50,
    logs         = None,
-   filepath     = 'your/desired/path/to/outputs/',
-   data_direc   = 'path/to/your/input/data/',
+   output_direc = 'your/desired/path/to/outputs/',
+   path_to_dataset   = 'path/to/your/input/data/',
    )
 
    pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess=True)
@@ -70,7 +70,7 @@ Save the above code as (say) ``jem.py`` and run it as
 
     python jem.py
 
-Running the above will generate several files in ``filepath`` which will contain trained emulator. For a more in-depth usage see the documentation.
+Running the above will generate several files in ``output_direc`` which will contain trained emulator. For a more in-depth usage see the documentation.
 
 
 License and citation

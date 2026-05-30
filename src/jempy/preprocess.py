@@ -5,7 +5,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 import os
 
-def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0.1, 0.1), logs = None):
+def preprocess(params, signal, one_plus_z, n_comp, output_direc, split_ratio=(0.8, 0.1, 0.1), logs = None):
     '''
     Preprocess the data: split, standardise, PCA.
     
@@ -18,13 +18,13 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
         Output array in shape (n_samples, n_redshifts).
     
     one_plus_z: numpy array
-        Array of 1+z values corresponding to the redshifts in the signal, shape (n_redshifts,).
+        Array of :math:`1+z` values (in decreasing order) corresponding to the redshifts in the signal, shape (n_redshifts,).
         
     n_comp: int
         Number of PCA components to keep.
     
-    filepath: str
-        Filepath to save the preprocessing parameters (mean, scale, PCA components, etc.) for later use in prediction and inverse transform.
+    output_direc: str
+        Path to the directory to save the preprocessing parameters (mean, scale, PCA components, etc.) for later use in prediction and inverse transform.
     
     split_ratio: tuple
         Ratio for splitting the data into training, validation, and test sets.
@@ -39,6 +39,9 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
 
     scaling_params: dict
         Dictionary containing the scaling parameters for inverse transformation.
+
+    evr: float
+        Explained variance ratio by the chosen number of PCA components.
     '''
     params = np.asarray(params, dtype=np.float32)
     signal = np.asarray(signal, dtype=np.float32)
@@ -61,11 +64,11 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
         "one_plus_z": one_plus_z
     }
 
-    if os.path.isdir(filepath)==False:
-        print('\nThe requested directory does not exist. Creating ',filepath)
-        os.mkdir(filepath)
+    if os.path.isdir(output_direc)==False:
+        print('\nThe requested directory does not exist. Creating ',output_direc)
+        os.mkdir(output_direc)
         
-    np.savez(os.path.join(filepath,"preprocessed_data.npz"), **train_val_test_data)
+    np.savez(os.path.join(output_direc,"preprocessed_data.npz"), **train_val_test_data)
 
     # Take log of the parameters and standardize (fit on train only!).
     n_params = params.shape[1]
@@ -83,8 +86,8 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
     #-------------------------------------------------------
     #For the 21-cm signal, PCA first then standardise.
     pca = PCA(n_components=n_comp).fit(signal_tr)              # fit on raw training signals (mK)
-    PEV = pca.explained_variance_ratio_.sum()
-    print("\nExplained variance:", PEV)  # want > 0.999
+    evr = pca.explained_variance_ratio_.sum()
+    print("\nExplained variance:", evr)  # want > 0.999
 
     # (n_comp, n_redshifts)
     pca_components = pca.components_.astype(np.float32)
@@ -107,10 +110,10 @@ def preprocess(params, signal, one_plus_z, n_comp, filepath, split_ratio=(0.8, 0
         pcaed_signal_mean=pcaed_signal_mean, pcaed_signal_scale=pcaed_signal_scale, logs=logs)
     
     # Save the preprocessing parameters for later use in the inverse transform and prediction.
-    np.savez(os.path.join(filepath, "preprocessing_params.npz"), **scaling_params)
+    np.savez(os.path.join(output_direc, "preprocessing_params.npz"), **scaling_params)
     
-    print("\nSaved all data to", filepath)
+    print("\nSaved all data to", output_direc)
 
     train_val_test_data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in train_val_test_data.items()}
     scaling_params = {k: jnp.asarray(v, dtype=jnp.float32) if k!= 'logs' else jnp.asarray(v, dtype=bool) for k, v in scaling_params.items()}
-    return train_val_test_data, scaling_params, PEV
+    return train_val_test_data, scaling_params, evr

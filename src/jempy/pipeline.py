@@ -14,8 +14,8 @@ default_cfg = dict(
    wd           = 1e-4,
    seed=0,
    patience=50,
-   filepath     = 'path/to/save/emulator',
-   data_direc   = 'path/to/raw/data',
+   output_direc     = 'path/to/save/emulator',
+   path_to_dataset   = 'path/to/raw/data',
    logs         = None
 )
 
@@ -26,12 +26,12 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
     Arguments
     ---------
     cfg: dict
-        Configuration dictionary containing all necessary parameters and filepaths. E.g.:
-        ``cfg = dict(n_comp = 10, split_ratio = (0.8, 0.1, 0.1), logs = [True, False, False], hidden_sizes = (8, 8), n_epochs = 200, batch_size = 16, learning_rate=1e-3, wd=1e-4, seed=0, patience=50, filepath = 'path/to/save/emulator', data_direc = 'path/to/raw/data')``
+        Configuration dictionary containing all necessary parameters and paths. E.g.:
+        ``cfg = dict(n_comp = 10, split_ratio = (0.8, 0.1, 0.1), logs = [True, False, False], hidden_sizes = (8, 8), n_epochs = 200, batch_size = 16, learning_rate=1e-3, wd=1e-4, seed=0, patience=50, output_direc = 'path/to/save/emulator', path_to_dataset = 'path/to/raw/data')``
 
-        For ``data_direc``, see API of :func:`get_raw_data`.
+        For ``path_to_dataset``, see API of :func:`get_raw_data`.
 
-        For ``n_comp``, ``split_ratio``, ``logs``, and ``filepath``, see API of :func:`preprocess`.
+        For ``n_comp``, ``split_ratio``, ``logs``, and ``output_direc``, see API of :func:`preprocess`.
         
         For ``hidden_sizes``, ``n_epochs``, ``batch_size``, ``learning_rate``, ``wd``, ``seed``, and ``patience``, see API of :func:`train_emulator`.
     
@@ -42,7 +42,7 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
         Start the training and save the results. Default: True
 
     postprocess: bool
-        Generate figures of losses, error distribution, etc. Default: True
+        Generate figures of loss history, error distribution, etc. Default: True
     '''
     print_banner()
 
@@ -53,10 +53,10 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
 
     if load_and_preprocess:
         params, signal, one_plus_z = get_raw_data(cfg['data_direc'])
-        train_val_test_data, scaling_params, PEV = preprocess(params, signal, one_plus_z, n_comp=cfg['n_comp'], filepath=cfg['filepath'], split_ratio=cfg['split_ratio'], logs = cfg['logs'])
+        train_val_test_data, scaling_params, evr = preprocess(params, signal, one_plus_z, n_comp=cfg['n_comp'], output_direc=cfg['output_direc'], split_ratio=cfg['split_ratio'], logs = cfg['logs'])
     else:
-        train_val_test_data = load_preprocessed_data(cfg['filepath'])
-        scaling_params = load_preprocessing_params(cfg['filepath'])
+        train_val_test_data = load_preprocessed_data(cfg['output_direc'])
+        scaling_params = load_preprocessing_params(cfg['output_direc'])
         one_plus_z = train_val_test_data['one_plus_z']
 
 
@@ -65,12 +65,12 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
             train_val_test_data, scaling_params,
             hidden_sizes=cfg['hidden_sizes'], n_epochs=cfg['n_epochs'], batch_size=cfg['batch_size'], learning_rate=cfg['learning_rate'], wd=cfg['wd'], seed=cfg['seed'], patience=cfg['patience'])
 
-        save_emulator(cfg['filepath'], emulator, hidden_sizes=cfg['hidden_sizes'],
+        save_emulator(cfg['output_direc'], emulator, hidden_sizes=cfg['hidden_sizes'],
                         tr_hist=tr_hist, val_hist=val_hist, timings=timing, one_plus_z=one_plus_z)
     
     if postprocess:
         if train_and_save is False:
-            emulator, meta = load_emulator(cfg['filepath'])
+            emulator, meta = load_emulator(cfg['output_direc'])
             tr_hist = meta['tr_hist']
             val_hist= meta['val_hist']
             one_plus_z= meta['one_plus_z']
@@ -82,33 +82,15 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
         print(f"  95th = {stats['p95']:.4g}")
         print(f"  max  = {stats['max']:.4g}\n")
 
-        plot_losses(tr_hist, val_hist, cfg['filepath'])
-        plot_error_histogram(rmse, stats, cfg['filepath'])
-        plot_representative_signals(rmse, stats, pred, true, one_plus_z, cfg['filepath'])
+        plot_losses(tr_hist, val_hist, cfg['output_direc'])
+        plot_error_histogram(rmse, stats, cfg['output_direc'])
+        plot_representative_signals(rmse, stats, pred, true, one_plus_z, cfg['output_direc'])
 
     write_summary(
     cfg,
-    PEV=PEV if load_and_preprocess else None,
+    evr=evr if load_and_preprocess else None,
     stats=stats if postprocess else None,
     timing=timing if train_and_save else None,
     )
     return None
 
-def predict(cfg, params):
-    '''
-    Predict the signal for given parameters using the trained emulator.
-
-    Arguments
-    ---------
-    params: jax array
-        Input parameters for which to predict the signal, in shape (n_samples, n_parameters).
-    
-    Returns
-    -------
-    jax array
-        Predicted signal in shape (n_samples, n_redshifts), in physical units (mK).
-    '''
-    emulator, _ = load_emulator(cfg['filepath'])
-    signal = emulator(params)
-    
-    return signal
