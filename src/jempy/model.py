@@ -40,6 +40,7 @@ class Emulator(nnx.Module):
         self.pcaed_signal_mean  = nnx.Variable(scaling_params['pcaed_signal_mean'])
         self.pcaed_signal_scale = nnx.Variable(scaling_params['pcaed_signal_scale'])
         self.log_mask           = nnx.Variable(scaling_params['logs'])
+        self.param_names = tuple(str(x) for x in scaling_params['param_names'])   # static, hashable
         return None
 
     def _network(self, x):

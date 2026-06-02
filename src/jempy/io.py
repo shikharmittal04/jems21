@@ -5,6 +5,7 @@ import jax.numpy as jnp
 from flax import nnx
 import os
 from .model import Emulator
+from .utils import _cast
 
 def get_raw_data(path_to_dataset):
     '''
@@ -18,7 +19,7 @@ def get_raw_data(path_to_dataset):
     Returns
     -------
     tuple
-        Raw parameters, signals, and redshifts as numpy arrays: params, signal, one_plus_z.
+        Raw parameters, signals, and redshifts as numpy arrays: params, signal, one_plus_z, param_names.
     '''
     with pd.HDFStore(path_to_dataset) as store:
         params_df = store["params"]
@@ -27,10 +28,11 @@ def get_raw_data(path_to_dataset):
         #xHI = store["xHI"].values
         #tau = store["tau"].values
 
+    param_names = list(params_df.columns)
     params = params_df.values.astype(np.float32)
     signal = T21.astype(np.float32)
 
-    return params, signal, one_plus_z
+    return params, signal, one_plus_z, param_names
 
 def load_preprocessed_data(output_direc):
     '''
@@ -65,7 +67,7 @@ def load_preprocessing_params(output_direc):
         Preprocessing parameters: (params_mean, params_scale, pca_components, pca_mean, pcaed_signal_mean, pcaed_signal_scale, logs). All are JAX arrays.
     '''
     data = np.load(os.path.join(output_direc, "preprocessing_params.npz"))
-    data = {k: jnp.asarray(v, dtype=jnp.float32) if k!= 'logs' else jnp.asarray(v, dtype=bool) for k, v in data.items()}
+    data = {k: _cast(k, v) for k, v in data.items()}
 
     return data
 
@@ -117,7 +119,9 @@ def save_emulator(output_direc, emulator, hidden_sizes, *, tr_hist=None, val_his
     'pca_mean':           np.asarray(emulator.pca_mean.value),
     'pcaed_signal_mean':  np.asarray(emulator.pcaed_signal_mean.value),
     'pcaed_signal_scale': np.asarray(emulator.pcaed_signal_scale.value),
-    'logs':               np.asarray(emulator.log_mask.value, dtype=bool)}
+    'logs':               np.asarray(emulator.log_mask.value, dtype=bool),
+    'param_names':        np.asarray(emulator.param_names)
+    }
 
     output_direc = os.path.join(output_direc, 'emulator.pkl')
     with open(output_direc, 'wb') as f:

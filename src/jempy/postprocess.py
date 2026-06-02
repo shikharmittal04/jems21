@@ -3,9 +3,12 @@ import numpy as np
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
 import os
+import shutil
 
-plt.rc('text', usetex=True)
-plt.rc('font', family='serif')
+if shutil.which('latex'):
+    plt.rc('text', usetex=True)
+    plt.rc('font', family='serif')
+
 
 def _nice_limits(vmin, vmax, n_ticks=5, pad=0.05):
     """Round (vmin, vmax) outward to limits that fall on nice multiples."""

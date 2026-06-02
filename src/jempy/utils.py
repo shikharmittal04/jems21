@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+import jax.numpy as jnp
 
 banner_1 = """\n\033[94m
          ██╗███████╗███╗   ███╗██████╗ ██╗   ██╗
@@ -65,3 +66,16 @@ def write_summary(cfg, evr=None, stats=None, timing=None):
         f.write("\n".join(parts))
 
     return None
+
+
+def _to_jax(k, v):
+    if k == 'logs':
+        return jnp.asarray(v, dtype=bool)
+    if k == 'param_names':
+        return [str(x) for x in v]          # keep as Python strings — NOT a JAX array
+    return jnp.asarray(v, dtype=jnp.float32)
+
+def _cast(k, v):
+    if k == 'logs':        return jnp.asarray(v, dtype=bool)
+    if k == 'param_names': return [str(x) for x in v]
+    return jnp.asarray(v, dtype=jnp.float32)

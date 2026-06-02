@@ -5,7 +5,9 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 import os
 
-def preprocess(params, signal, one_plus_z, n_comp, output_direc, split_ratio=(0.8, 0.1, 0.1), logs = None):
+from .utils import _to_jax
+
+def preprocess(params, signal, one_plus_z, param_names, n_comp, output_direc, split_ratio=(0.8, 0.1, 0.1), logs = None):
     '''
     Preprocess the data: split, standardise, PCA.
     
@@ -19,7 +21,10 @@ def preprocess(params, signal, one_plus_z, n_comp, output_direc, split_ratio=(0.
     
     one_plus_z: numpy array
         Array of :math:`1+z` values (in decreasing order) corresponding to the redshifts in the signal, shape (n_redshifts,).
-        
+    
+    param_names: list
+        List of parameter names, in the same order as the columns in `params`. This is used for logging and later interpretation of the emulator.
+
     n_comp: int
         Number of PCA components to keep.
     
@@ -107,7 +112,7 @@ def preprocess(params, signal, one_plus_z, n_comp, output_direc, split_ratio=(0.
     scaling_params = dict(
         params_mean=params_mean, params_scale=params_scale,
         pca_components=pca_components, pca_mean=pca_mean,
-        pcaed_signal_mean=pcaed_signal_mean, pcaed_signal_scale=pcaed_signal_scale, logs=logs)
+        pcaed_signal_mean=pcaed_signal_mean, pcaed_signal_scale=pcaed_signal_scale, logs=logs, param_names=param_names)
     
     # Save the preprocessing parameters for later use in the inverse transform and prediction.
     np.savez(os.path.join(output_direc, "preprocessing_params.npz"), **scaling_params)
@@ -115,5 +120,6 @@ def preprocess(params, signal, one_plus_z, n_comp, output_direc, split_ratio=(0.
     print("\nSaved all data to", output_direc)
 
     train_val_test_data = {k: jnp.asarray(v, dtype=jnp.float32) for k, v in train_val_test_data.items()}
-    scaling_params = {k: jnp.asarray(v, dtype=jnp.float32) if k!= 'logs' else jnp.asarray(v, dtype=bool) for k, v in scaling_params.items()}
+    scaling_params = {k: _to_jax(k, v) for k, v in scaling_params.items()}
+
     return train_val_test_data, scaling_params, evr
