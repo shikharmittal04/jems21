@@ -72,7 +72,7 @@ class Emulator(nnx.Module):
         return self._from_coeffs(self._network(x))
 
 
-def loss_func(model, params, T21_true, eps_w=1):
+def loss_func(model, params, T21_true, eps_w=5):
     """
     Weighted Loss function. Weights are proportional to the absolute value of T21, which gives more importance to epochs where the signal is stronger.
 
