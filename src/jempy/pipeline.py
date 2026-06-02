@@ -1,3 +1,11 @@
+'''
+Pipeline
+========
+
+This module contains the main pipeline function for running the full emulation workflow.
+The main function is :func:`pipeline`, which orchestrates the entire process from loading raw data, preprocessing, training the emulator, saving the results, and postprocessing for evaluation and visualization. The pipeline is designed to be flexible, allowing users to run specific stages independently or the full workflow end-to-end.
+'''
+
 from .preprocess import preprocess
 from .training import train_emulator
 from .io import get_raw_data, save_emulator, load_emulator, load_preprocessed_data, load_preprocessing_params
@@ -10,12 +18,13 @@ default_cfg = dict(
    hidden_sizes = (512,) * 4,
    n_epochs     = 200,
    batch_size   = 16,
-   learning_rate=1e-3,
+   learning_rate= 1e-3,
    wd           = 1e-4,
-   seed=0,
-   patience=50,
+   seed         = 0,
+   patience     = 50,
+   eps_w        = 5,
    output_direc     = 'path/to/save/emulator',
-   path_to_dataset   = 'path/to/raw/data',
+   path_to_dataset  = 'path/to/raw/data',
    logs         = None
 )
 
@@ -27,22 +36,22 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
     ---------
     cfg: dict
         Configuration dictionary containing all necessary parameters and paths. E.g.:
-        ``cfg = dict(n_comp = 10, split_ratio = (0.8, 0.1, 0.1), logs = [True, False, False], hidden_sizes = (8, 8), n_epochs = 200, batch_size = 16, learning_rate=1e-3, wd=1e-4, seed=0, patience=50, output_direc = 'path/to/save/emulator', path_to_dataset = 'path/to/raw/data')``
+        ``cfg = dict(n_comp = 10, split_ratio = (0.8, 0.1, 0.1), logs = [True, False, False], hidden_sizes = (8, 8), n_epochs = 200, batch_size = 16, learning_rate=1e-3, wd=1e-4, seed=0, patience=50, eps_w=5, output_direc = 'path/to/save/emulator', path_to_dataset = 'path/to/raw/data')``
 
         For ``path_to_dataset``, see API of :func:`get_raw_data`.
 
         For ``n_comp``, ``split_ratio``, ``logs``, and ``output_direc``, see API of :func:`preprocess`.
         
-        For ``hidden_sizes``, ``n_epochs``, ``batch_size``, ``learning_rate``, ``wd``, ``seed``, and ``patience``, see API of :func:`train_emulator`.
+        For ``hidden_sizes``, ``n_epochs``, ``batch_size``, ``learning_rate``, ``wd``, ``seed``, ``patience``, and ``eps_w``, see API of :func:`train_emulator`.
     
     load_and_preprocess: bool
-        Load the data and preprocess (such as standardisation). Default: True
+        Load the data and preprocess (such as standardisation). Default: ``True``
     
     train_and_save: bool
-        Start the training and save the results. Default: True
+        Start the training and save the results. Default: ``True``
 
     postprocess: bool
-        Generate figures of loss history, error distribution, etc. Default: True
+        Generate figures of loss history, error distribution, etc. Default: ``True``
     '''
     print_banner()
 
@@ -63,7 +72,7 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
     if train_and_save:
         emulator, tr_hist, val_hist, timing = train_emulator(
             train_val_test_data, scaling_params,
-            hidden_sizes=cfg['hidden_sizes'], n_epochs=cfg['n_epochs'], batch_size=cfg['batch_size'], learning_rate=cfg['learning_rate'], wd=cfg['wd'], seed=cfg['seed'], patience=cfg['patience'])
+            hidden_sizes=cfg['hidden_sizes'], n_epochs=cfg['n_epochs'], batch_size=cfg['batch_size'], learning_rate=cfg['learning_rate'], wd=cfg['wd'], seed=cfg['seed'], patience=cfg['patience'], eps_w=cfg['eps_w'])
 
         save_emulator(cfg['output_direc'], emulator, hidden_sizes=cfg['hidden_sizes'],
                         tr_hist=tr_hist, val_hist=val_hist, timings=timing, one_plus_z=one_plus_z)

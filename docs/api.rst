@@ -10,8 +10,6 @@ API Reference
 .. autoclass:: Emulator
     :members:
 
-.. autofunction:: loss_func
-
 
 .. automodule:: jempy.training
     :members:
@@ -25,3 +23,5 @@ API Reference
 .. automodule:: jempy.predict
 .. autoclass:: Predictor
     :members:
+    :special-members: __init__, __call__
+    

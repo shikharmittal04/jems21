@@ -1,3 +1,10 @@
+'''
+Input/Output
+============
+
+This module contains functions for loading and saving data and models. The main functions are :func:`get_raw_data`, :func:`load_preprocessed_data`, :func:`load_preprocessing_params`, :func:`save_emulator`, and :func:`load_emulator`.
+'''
+
 import pickle
 import pandas as pd
 import numpy as np

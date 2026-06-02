@@ -1,3 +1,10 @@
+'''
+Preprocessing
+=============
+
+This module contains functions for preprocessing the data before training the emulator. The main function is :func:`preprocess`, which splits the data into training, validation, and test sets, standardizes the parameters, and applies PCA to the 21-cm signal.
+'''
+
 import jax.numpy as jnp
 import numpy as np
 from sklearn.model_selection import train_test_split

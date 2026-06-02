@@ -1,3 +1,9 @@
+'''
+Training
+========
+
+This module contains the training loop for the emulator. The main function is :func:`train_emulator`, which trains the emulator and returns the trained model along with training history and timing information.
+'''
 import time
 import jax
 import jax.numpy as jnp
@@ -9,13 +15,13 @@ from .model import Emulator, loss_func
 
 
 @nnx.jit
-def _train_step(emulator, optimizer, params, T21):
-    loss, grads = nnx.value_and_grad(loss_func)(emulator, params, T21)
+def _train_step(emulator, optimizer, params, T21, eps_w=5.0):
+    loss, grads = nnx.value_and_grad(loss_func)(emulator, params, T21, eps_w)
     optimizer.update(emulator, grads)
     return loss
 
 
-def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,) * 4,  n_epochs=200, batch_size=16, learning_rate=1e-3, wd=1e-4, seed=0, patience=50):
+def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,) * 4,  n_epochs=200, batch_size=16, learning_rate=1e-3, wd=1e-4, seed=0, patience=50, eps_w=5):
     """
     Train the emulator.
 
@@ -48,6 +54,9 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
     patience: int
         Number of epochs to wait for improvement in validation loss before early stopping.
 
+    eps_w: float
+        A small constant added to the weights to prevent them from being zero when :math:`T_{21}` vanishes. Default is 5 mK.
+    
     Returns
     -------
     tuple
@@ -91,10 +100,10 @@ def train_emulator(train_val_test_data, scaling_params, *, hidden_sizes = (512,)
         for i in range(0, n_train - batch_size + 1, batch_size):
             idx = perm[i:i + batch_size]
             losses.append(_train_step(emulator, optimizer,
-                                      params_tr[idx], signal_tr[idx]))
+                                      params_tr[idx], signal_tr[idx], eps_w=eps_w))
 
         tr_loss  = float(jnp.mean(jnp.stack(losses)))
-        val_loss = float(loss_func(emulator, params_val, signal_val))
+        val_loss = float(loss_func(emulator, params_val, signal_val, eps_w=eps_w))
         tr_history.append(tr_loss)
         val_history.append(val_loss)
 

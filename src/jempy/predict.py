@@ -1,10 +1,16 @@
-# jempy/predict.py
+'''
+Predictor
+=========
+
+This module contains the :class:`Predictor` class, which loads the trained emulator from disk and provides a convenient interface for making predictions on new parameter sets and redshifts. The predictor can handle both single parameter sets and batches of parameter sets, and can interpolate the predicted signal onto arbitrary redshift grids.
+'''
+
 import jax
 import jax.numpy as jnp
 from .io import load_emulator
 
 class Predictor:
-    """Load a trained emulator once, then predict at native or arbitrary redshifts."""
+
     def __init__(self, output_direc):
         '''
         Load the trained emulator from disk.
@@ -12,7 +18,7 @@ class Predictor:
         Arguments
         ---------
         output_direc: str
-            Path to the directory containing all outputs, including the trained emulator and preprocessing parameters.
+            Path to the directory containing ``emulator.pkl`` file.
         '''
         self.emulator, meta = load_emulator(output_direc)     # loaded ONCE
         native = jnp.asarray(meta['one_plus_z'])

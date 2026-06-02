@@ -1,4 +1,10 @@
-# jempy/postprocess.py
+'''
+Postprocessing
+==============
+
+This module contains functions for postprocessing the results after training the emulator. The main function is :func:`compute_test_errors`, which computes the per-sample RMSE on the test set and returns summary statistics. There are also plotting functions for visualizing the training history, error distribution, and representative predicted vs true signals.
+'''
+
 import numpy as np
 import jax.numpy as jnp
 import matplotlib.pyplot as plt

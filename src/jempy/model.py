@@ -1,3 +1,10 @@
+'''
+Model
+=====
+
+This module contains the definition of the emulator model, which is a feedforward neural network implemented using FLAX. The main class is :class:`Emulator`, which takes in physical parameters and outputs the predicted 21-cm signal.
+'''
+
 import jax
 import jax.numpy as jnp
 from flax import nnx
@@ -22,7 +29,7 @@ class Emulator(nnx.Module):
     Return
     ------
     float
-        Predicted T21 for each redshift bin. Shape is (n_samples, n_z).
+        Predicted :math:`T_{21}` for each redshift bin. Shape is (n_samples, n_z).
     '''
     def __init__(self, n_in, n_out, hidden_sizes, scaling_params, *, activation=jax.nn.silu, rngs: nnx.Rngs):
         # --- trainable network ---
@@ -64,7 +71,7 @@ class Emulator(nnx.Module):
         Returns
         -------
         jax.numpy array
-            Array of shape (n_samples, n_z) containing the predicted T21 values in physical units.
+            Array of shape (n_samples, n_z) containing the predicted :math:`T_{21}` values in physical units.
         
         """
         x = jnp.where(self.log_mask, jnp.log10(params), params)
@@ -74,7 +81,7 @@ class Emulator(nnx.Module):
 
 def loss_func(model, params, T21_true, eps_w=5):
     """
-    Weighted Loss function. Weights are proportional to the absolute value of T21, which gives more importance to epochs where the signal is stronger.
+    Weighted Loss function. Weights are proportional to the absolute value of :math:`T_{21}`, which gives more importance to epochs where the signal is stronger.
 
     Arguments
     ---------
@@ -86,6 +93,9 @@ def loss_func(model, params, T21_true, eps_w=5):
 
     T21_true: jax.numpy array
         True T21.
+
+    eps_w: float
+        A small constant added to the weights to prevent them from being zero when :math:`T_{21}` vanishes. Default is 5 mK.
 
     Return
     ------

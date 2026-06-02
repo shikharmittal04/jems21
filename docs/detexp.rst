@@ -60,3 +60,30 @@ The output directory (``output_direc``) will contain 7 files.
 Making Predictions
 ------------------
 
+Now that you have a trained emulator, you can use it to make predictions for the global 21-cm signal for any set of parameters within the range of your training data. To do this, you can use the :class:`Predictor` class from the :mod:`predict` module. This class loads the trained emulator from disk and provides a convenient interface for making predictions on new parameter sets and redshifts.
+
+*Few points to note*:
+
+1. The redshift array can be in increasing or decreasing order, the code will handle it internally. However, they should be :math:`1+z` and not :math:`z`. The predicted signal will be returned in the same order of redshifts as the input redshift array.
+
+2. The parameter set can be an array as well as a dictionary. Dictionaries are useful if you want to plug the emulator into `BlackJAX-NS <https://github.com/handley-lab/blackjax>`_ which requires the parameter set to be a dictionary. In this case, the keys of the dictionary should be the same as the column names in your input dataset.
+
+3. The predictor can handle both single parameter sets and batches of parameter sets. In the case of batches, the input parameter array should have shape :math:`N_{\mathrm{batch}}\times N_{\mathrm{p}}` and the output predicted signal will have shape :math:`N_{\mathrm{batch}}\times N_{z}`. If your parameter set is a dictionary, all keys should be arrays of shape :math:`N_{\mathrm{batch}}`.
+
+Here is an example code snippet to illustrate how to use the :class:`Predictor` class to make predictions with your trained emulator. See also the example notebook in the `example <https://github.com/shikharmittal04/jempy/tree/master/example>`_ directory.
+
+.. code:: python
+    
+    from jempy import predict
+    emu = predict.Predictor(output_direc='path/to/your/output/directory/where/emulator.pkl/is/saved/')
+
+    # --- example parameter set ---
+    params = jnp.array([1.0, 0.1, 1.5, 0.01, 1e4])
+
+    # --- example redshift array (can be in increasing order as well) ---
+    one_plus_z = jnp.linspace(30, 5, 100)
+
+    # --- make prediction ---
+    pred_signal = emu(params, one_plus_z)
+
+    #That's it!
