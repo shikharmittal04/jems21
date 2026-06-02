@@ -7,6 +7,20 @@ import os
 plt.rc('text', usetex=True)
 plt.rc('font', family='serif')
 
+def _nice_limits(vmin, vmax, n_ticks=5, pad=0.05):
+    """Round (vmin, vmax) outward to limits that fall on nice multiples."""
+    if vmax <= vmin:
+        vmax = vmin + 1.0
+    span = vmax - vmin
+    vmin -= pad * span
+    vmax += pad * span
+    raw_step = (vmax - vmin) / n_ticks
+    mag = 10.0 ** np.floor(np.log10(raw_step))
+    step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw_step)
+    lo = np.floor(vmin / step) * step
+    hi = np.ceil(vmax / step) * step
+    return lo, hi
+
 def compute_test_errors(emulator, params_te, signal_te):
     """
     Per-sample RMSE (K/mK) on the test set, plus summary stats and the raw arrays.
@@ -70,7 +84,7 @@ def plot_losses(tr_history, val_history, output_direc):
     ax.plot(epochs, tr_history, 'b', label='Training')
     ax.plot(epochs, val_history, 'r--', label='Validation')
     ax.set_xlabel('Epoch',fontsize=20)
-    ax.set_ylabel('Loss',fontsize=20)
+    ax.set_ylabel('$L$',fontsize=20)
     ax.set_yscale('log')                       # losses usually span orders of magnitude
 
     ax.minorticks_on()
@@ -106,7 +120,7 @@ def plot_error_histogram(rmse, stats, output_direc):
     ax.axvline(stats['mean'], color='red', ls='--', lw = 3, label=f"mean = {stats['mean']:.3g} mK")
     ax.axvline(stats['p95'],  color='limegreen', ls='--', lw = 3, label=f"95th = {stats['p95']:.3g} mK")
     ax.axvline(stats['max'],  color='k', ls='--', lw = 3, label=f"max  = {stats['max']:.3g} mK")
-    ax.set_xlabel('RMSE (mK)',fontsize=20)
+    ax.set_xlabel('$E$ (mK)',fontsize=20)
     ax.set_ylabel('Density',fontsize=20)
     ax.minorticks_on()
     ax.legend(fontsize=18,frameon=False)
@@ -152,13 +166,22 @@ def plot_representative_signals(rmse, stats, pred, true, one_plus_z, output_dire
              ('95th', idx_p95),
              ('Worst', idx_max)]
 
-    fig, axes = plt.subplots(2, 3, figsize=(15, 7), sharex=True,
-                             gridspec_kw={'height_ratios': [3, 1]})
+    idxs  = [idx_mean, idx_p95, idx_max]
+
+    pred_np, true_np = np.asarray(pred), np.asarray(true)
+
+    # Common, rounded y-limits across all three columns (one range per row)
+    sig_vals = np.concatenate([true_np[idxs].ravel(), pred_np[idxs].ravel()])
+    res_vals = (pred_np[idxs] - true_np[idxs]).ravel()
+    sig_lo, sig_hi = _nice_limits(sig_vals.min(), sig_vals.max())
+    res_lo, res_hi = _nice_limits(res_vals.min(), res_vals.max())
+
+    fig, axes = plt.subplots(2, 3, figsize=(15, 7), sharex=True, sharey='row', dpi=300, gridspec_kw={'height_ratios': [3, 1]})
     for col, (label, idx) in enumerate(cases):
         ax_sig, ax_res = axes[0, col], axes[1, col]
         ax_sig.plot(one_plus_z, true[idx], lw=2, color='b', label='True' if col==0 else None)
         ax_sig.plot(one_plus_z, pred[idx], ls='--', color='r', label='Predicted' if col==0 else None)
-        ax_sig.set_ylim(-300,50)
+        ax_sig.set_ylim(sig_lo, sig_hi)
         ax_sig.axhline(0, color='k', lw=0.5)
         ax_sig.set_title(f'{label} ({rmse[idx]:.3g} mK)', fontsize=16, pad=12)
         if col==0: ax_sig.legend(fontsize=14, frameon= False) 
@@ -170,6 +193,7 @@ def plot_representative_signals(rmse, stats, pred, true, one_plus_z, output_dire
         ax_sig.set_xscale('log')
 
         ax_res.plot(one_plus_z, pred[idx] - true[idx], color='limegreen')
+        ax_res.set_ylim(res_lo, res_hi)
         ax_res.axhline(0, color='k', lw=0.5)
         ax_res.set_xlabel('$1+z$',fontsize=20)
         ax_res.minorticks_on()
