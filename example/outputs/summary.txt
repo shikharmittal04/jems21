@@ -9,7 +9,7 @@
      Copyright (c) 2026, Shikhar Mittal. All rights reserved.
      
 
-Run at: 2026-05-30 20:38:32
+Run at: 2026-06-02 11:52:53
 
 ------------------------------------------------------------
 Configuration
@@ -35,9 +35,9 @@ Preprocessing
 ------------------------------------------------------------
 Timing
 ------------------------------------------------------------
-  Total                   : 9.0 s
-  First epoch (incl JIT)  : 5.62 s
-  Steady-state per epoch  : 0.031 s
+  Total                   : 9.3 s
+  First epoch (incl JIT)  : 5.61 s
+  Steady-state per epoch  : 0.032 s
 
 ------------------------------------------------------------
 Test-set per-sample RMSE [mK]
