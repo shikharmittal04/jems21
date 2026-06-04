@@ -1,0 +1,57 @@
+{
+  "configuration": {
+    "n_comp": 15,
+    "logs": [
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    "split_ratio": [
+      0.6,
+      0.2,
+      0.2
+    ],
+    "hidden_sizes": [
+      256,
+      256,
+      256,
+      256
+    ],
+    "n_epochs": 500,
+    "batch_size": 10,
+    "learning_rate": 0.003,
+    "wd": 0.0001,
+    "seed": 0,
+    "patience": 50,
+    "eps_w": 1,
+    "output_direc": "./outputs",
+    "path_to_dataset": "example_dataset/echo_output.h5",
+    "_updated": "2026-06-04 10:16:10"
+  },
+  "preprocessing": {
+    "explained_variance": 0.9999710321426392,
+    "param_names": [
+      "fLy",
+      "fX",
+      "wX",
+      "fesc",
+      "Tmin_vir"
+    ],
+    "_updated": "2026-06-04 10:16:10"
+  },
+  "timing": {
+    "total_s": 6.3,
+    "first_epoch_s": 4.24,
+    "steady_state_s_per_epoch": 0.018,
+    "epochs_run": 110,
+    "_updated": "2026-06-04 10:16:18"
+  },
+  "test_errors_mK": {
+    "mean": 17.52553367614746,
+    "p95": 31.4272518157959,
+    "max": 32.967864990234375,
+    "_updated": "2026-06-04 10:16:23"
+  }
+}

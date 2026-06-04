@@ -1,6 +1,14 @@
-import os
+import os, json
 from datetime import datetime
 import jax.numpy as jnp
+
+_TITLES = {
+    'configuration':  'Configuration',
+    'preprocessing':  'Preprocessing',
+    'timing':         'Timing',
+    'test_errors_mK': 'Test Errors (mK)',
+}
+
 
 banner_1 = """\n\033[94m
          ██╗███████╗███╗   ███╗██████╗ ██╗   ██╗
@@ -26,46 +34,33 @@ def print_banner():
     print(banner_1)
     return None
 
+def update_summary(output_direc, section, data):
+    """Update one section of the run summary, preserving all others."""
+    path = os.path.join(output_direc, "summary.json")
+    summary = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            summary = json.load(f)
+    summary[section] = {**data, "_updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+    with open(path, "w") as f:
+        json.dump(summary, f, indent=2, default=str)   # default=str handles tuples/np types
+    _render_txt(output_direc, summary)
+    return None
 
-def _section(title, width=60):
-    return f"\n{'-' * width}\n{title}\n{'-' * width}"
-
-def write_summary(cfg, evr=None, stats=None, timing=None):
-    """Write a human-readable run summary to summary.txt."""
-    sumfile = os.path.join(cfg['output_direc'], "summary.txt")
-
-    key_width = max(len(k) for k in cfg)
-    cfg_lines = "\n".join(f"  {k:<{key_width}} : {v}" for k, v in cfg.items())
-
-    parts = [
-        banner_2,
-        f"Run at: {datetime.now():%Y-%m-%d %H:%M:%S}",
-        _section("Configuration"),
-        cfg_lines,
-    ]
-    if evr is not None:
-        parts += [_section("Preprocessing"),
-                  f"  Explained variance : {evr:.5f}"]
-    if timing is not None:
-        parts += [
-            _section("Timing"),
-            f"  Total                   : {timing['total']:.1f} s",
-            f"  First epoch (incl JIT)  : {timing['first_epoch']:.2f} s",
-            f"  Steady-state per epoch  : {timing['steady_state_per_epoch']:.3f} s",
-        ]
-    if stats is not None:
-        parts += [
-            _section("Test-set per-sample RMSE [mK]"),
-            f"  mean : {stats['mean']:.4g}",
-            f"  95th : {stats['p95']:.4g}",
-            f"  max  : {stats['max']:.4g}",
-        ]
-    parts.append("")   # trailing newline
-
-    with open(sumfile, "w") as f:
+def _render_txt(output_direc, summary):
+    parts = [banner_2]
+    for section, data in summary.items():
+        title = _TITLES.get(section, section.replace('_', ' ').title())
+        parts.append(_section(title))
+        parts += [f"  {k:<24}: {v}" for k, v in data.items()]
+    parts.append("")
+    with open(os.path.join(output_direc, "summary.txt"), "w") as f:
         f.write("\n".join(parts))
 
     return None
+
+def _section(title, width=60):
+    return f"\n{'-' * width}\n{title}\n{'-' * width}"
 
 
 def _to_jax(k, v):

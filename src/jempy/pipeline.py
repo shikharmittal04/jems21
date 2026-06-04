@@ -63,6 +63,8 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
     if load_and_preprocess:
         params, signal, one_plus_z, param_names = get_raw_data(cfg['path_to_dataset'])
         train_val_test_data, scaling_params, evr = preprocess(params, signal, one_plus_z, param_names, n_comp=cfg['n_comp'], output_direc=cfg['output_direc'], split_ratio=cfg['split_ratio'], logs = cfg['logs'])
+        update_summary(cfg['output_direc'], 'configuration', cfg)
+        update_summary(cfg['output_direc'], 'preprocessing', {'explained_variance': float(evr), 'param_names': list(param_names)})
     else:
         train_val_test_data = load_preprocessed_data(cfg['output_direc'])
         scaling_params = load_preprocessing_params(cfg['output_direc'])
@@ -76,7 +78,14 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
 
         save_emulator(cfg['output_direc'], emulator, hidden_sizes=cfg['hidden_sizes'],
                         tr_hist=tr_hist, val_hist=val_hist, timings=timing, one_plus_z=one_plus_z)
-    
+
+        update_summary(cfg['output_direc'], 'timing', {
+        'total_s':                  round(timing['total'], 1),
+        'first_epoch_s':            round(timing['first_epoch'], 2),
+        'steady_state_s_per_epoch': round(timing['steady_state_per_epoch'], 3),
+        'epochs_run':               len(tr_hist),
+        })
+
     if postprocess:
         if train_and_save is False:
             emulator, meta = load_emulator(cfg['output_direc'])
@@ -95,11 +104,9 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
         plot_error_histogram(rmse, stats, cfg['output_direc'])
         plot_representative_signals(rmse, stats, pred, true, one_plus_z, cfg['output_direc'])
 
-    write_summary(
-    cfg,
-    evr=evr if load_and_preprocess else None,
-    stats=stats if postprocess else None,
-    timing=timing if train_and_save else None,
-    )
+        update_summary(cfg['output_direc'], 'test_errors_mK', {
+        'mean': stats['mean'], 'p95': stats['p95'], 'max': stats['max'],
+        })
+        
     return None
 

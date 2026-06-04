@@ -45,22 +45,22 @@ To run this function set the keyword argument ``postprocess=True``.
 Understanding the Outputs
 -------------------------
 
-The output directory (``output_direc``) will contain 7 files.
+The output directory (``output_direc``) will contain 8 files.
 
-1. ``emulator.pkl``: is the single most important output of this code. It is pickle file, a dictionary, containing the trained neural network parameters, architecture, training & validation loss histories, etc. To load this file use the function :func:`load_emulator`.
+1. ``emulator.pkl``: is the single most important output of this code. It is a pickle file, a dictionary, containing the trained neural network parameters, architecture, training & validation loss histories, etc. To load this file use the function :func:`load_emulator` from the :mod:`io` module.
 
 2. ``preprocessing_params.npz``: contains the standardisation constants, PCA components of signal, and log-transformation bool list. If you ever need to load this file yourself, use the function :func:`load_preprocessing_params`.
 
 3. ``preprocessed_data.npz``: is a dictionary of seven arrays, namely parameter training, validation and test sets, similarly for signal, and finally the redshift array.
 
-4. ``summary.txt``: is a simple text file that gives a summary of run including the input parameters.
+4. ``summary.txt``: is a simple text file that gives a summary of run including the input parameters. (There would also be a ``summary.json`` file but you can ignore that).
 
 5. ``loss.pdf``, ``error_dist.pdf``, and ``quality.pdf``: are the three diagnostic plots described in the previous section.
 
 Making Predictions
 ------------------
 
-Now that you have a trained emulator, you can use it to make predictions for the global 21-cm signal for any set of parameters within the range of your training data. To do this, you can use the :class:`Predictor` class from the :mod:`predict` module. This class loads the trained emulator from disk and provides a convenient interface for making predictions on new parameter sets and redshifts.
+Now that you have a trained emulator, you can use it to make predictions for the global 21-cm signal for any set of parameters within the range of your training data. To do this, you can use the :class:`Predictor` class from the :mod:`predict` module. This class loads the trained emulator from disk and provides a convenient interface for making predictions on new parameter sets and redshifts. **To make predctions you no longer need other files generated during the training; only ``emulator.pkl`` file is required.**
 
 *Few points to note*:
 
@@ -77,7 +77,7 @@ Here is an example code snippet to illustrate how to use the :class:`Predictor` 
     from jempy import predict
     emu = predict.Predictor(output_direc='path/to/your/output/directory/where/emulator.pkl/is/saved/')
 
-    # --- example parameter set ---
+    # --- example parameter set (corresponds to fLy, fX, wX, fesc, Tmin_vir) ---
     params = jnp.array([1.0, 0.1, 1.5, 0.01, 1e4])
 
     # --- example redshift array (can be in increasing order as well) ---
