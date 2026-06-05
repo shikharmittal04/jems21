@@ -144,16 +144,15 @@ def load_emulator(output_direc):
     Arguments
     ---------
     output_direc: str
-        Directory where the emulator is saved.
+        Directory or directory+filename where the emulator is saved.
 
     Returns
     -------
     tuple
         Emulator object and its metadata.
     '''
-    print(f"\nLoading emulator from {output_direc} ...")
 
-    output_direc = os.path.join(output_direc, 'emulator.pkl')
+    output_direc = output_direc if output_direc.endswith('.pkl') else os.path.join(output_direc, 'emulator.pkl')
     with open(output_direc, 'rb') as f:
         b = pickle.load(f)
     
@@ -172,5 +171,5 @@ def load_emulator(output_direc):
     nnx.replace_by_pure_dict(abstract_params, b['nn_state'])
 
     # Merge back: graphdef + restored weights + untouched scaling state.
-    print('Done.\n')
+
     return nnx.merge(graphdef, abstract_params, scaling_state), b
