@@ -45,9 +45,12 @@ class Predictor:
         signal : jnp.ndarray
             Predicted 21-cm signal. Shape is (n_z,) if input params is 1D, or (n_samples, n_z) if input params is 2D. The redshift grid is determined by `one_plus_z` argument.
         '''
+        #If dict, convert to array
         if isinstance(params, dict):
             params = jnp.stack([params[k] for k in self.param_names], axis=-1)
 
+        #Ensure all elements are proper floats.
+        params = jnp.asarray(params, dtype=float)
         signal = self.emulator(params)                    # (..., n_z) on native grid
         if one_plus_z is None:
             return signal
