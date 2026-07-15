@@ -4,16 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "jempy"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
   "numpy",
-  "scipy",
-  "colossus",
-  "mpi4py",
-  "pandas",
-  "tables",
+  "jax",
+  "flax",
+  "optax",
+  "scikit-learn",
   "tqdm",
-  "requests"
+  "matplotlib"
 ]
 requires-python = ">=3.8"
 authors = [{name = "Shikhar Mittal", email = "shikhar.mittal4@gmail.com"}]

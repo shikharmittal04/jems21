@@ -2,8 +2,6 @@ numpy
 jax
 optax
 flax
-tqdm
-pandas
-tables
-pickle
+tqdm 
 scikit-learn
+matplotlib

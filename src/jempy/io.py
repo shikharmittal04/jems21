@@ -6,7 +6,6 @@ This module contains functions for loading and saving data and models. The main 
 '''
 
 import pickle
-import pandas as pd
 import numpy as np
 import jax.numpy as jnp
 from flax import nnx
@@ -21,19 +20,20 @@ def get_raw_data(path_to_dataset):
     Arguments
     ---------
     path_to_dataset: str
-        Path to the raw data file, a ``.h5`` file.
+        Path to the echo21 outputs.
 
     Returns
     -------
     tuple
         Raw parameters, signals, and redshifts as numpy arrays: params, signal, one_plus_z, param_names.
     '''
-    with pd.HDFStore(path_to_dataset) as store:
-        params_df = store["params"]
-        one_plus_z = store["Z"].values
-        T21 = store["T21"].values
-        #xHI = store["xHI"].values
-        #tau = store["tau"].values
+    fullpath = os.path.join(path_to_dataset, 'pipeline.pkl')
+    with open(fullpath, 'rb') as inp:
+        pipe = pickle.load(inp)
+
+    params_df = pipe.params_df
+    one_plus_z = pipe.one_plus_z
+    T21 = pipe.T21
 
     param_names = list(params_df.columns)
     params = params_df.values.astype(np.float32)
