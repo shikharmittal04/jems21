@@ -1,4 +1,4 @@
-# jempy/__init__.py
+# jems21/__init__.py
 from .model      import Emulator, loss_func
 from .training   import train_emulator
 from .io         import save_emulator, load_emulator, load_preprocessed_data, load_preprocessing_params

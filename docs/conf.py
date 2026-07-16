@@ -10,7 +10,7 @@ import os
 import sys
 sys.path.insert(0,os.path.abspath('../src'))
 
-project = 'jempy'
+project = 'jems21'
 copyright = '2026, Shikhar Mittal'
 author = 'Shikhar Mittal'
 release = '0.1.0'

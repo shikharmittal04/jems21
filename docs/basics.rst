@@ -7,12 +7,12 @@ Overview
 :Name: Jax-based EMulator in PYthon
 :Author: `Shikhar Mittal <https://sites.google.com/view/shikharmittal/home>`_
 :Paper: `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_
-:Documentation: `jempy.readthedocs.io <https://jempy.readthedocs.io/en/latest/index.html>`_
+:Documentation: `jems21.readthedocs.io <https://jems21.readthedocs.io/en/latest/index.html>`_
 
 Why do you need this code?
 --------------------------
 
-``JEMPy`` is a JAX-based emulator for the global 21-cm signal. It is designed to be fast, accurate, and easy to use. It can be used to quickly generate predictions for the global 21-cm signal for a wide range of astrophysical and cosmological parameters. This makes it a valuable tool for interpreting current and future observations of the global 21-cm signal, and for exploring the physics of the early universe.
+``JEMS21`` is a JAX-based emulator for the global 21-cm signal. It is designed to be fast, accurate, and easy to use. It can be used to quickly generate predictions for the global 21-cm signal for a wide range of astrophysical and cosmological parameters. This makes it a valuable tool for interpreting current and future observations of the global 21-cm signal, and for exploring the physics of the early universe.
 
 Read more about it in the paper `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_.
 
@@ -23,7 +23,7 @@ This package can be installed as
 
 .. code:: bash
 
-   pip install jempy
+   pip install jems21
 
 We recommend working on a Python version > 3.8. Packages required are 
 
@@ -43,7 +43,7 @@ The following code more or less captures the main functionalities of this packag
 
 .. code:: python
 
-   from jempy import pipeline
+   from jems21 import pipeline
 
    # --- config ---
    cfg = dict(

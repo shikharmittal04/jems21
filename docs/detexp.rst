@@ -6,7 +6,7 @@ In-depth usage
 General comments
 ----------------
 
-In ``jempy`` all configuration settings for preprocessing your data and neural network architecture are provided through a dictionary (``cfg``). I have designed the package in such a manner that all the functions from loading to postprocessing can be accessed through the :func:`pipeline`. Once this is done, you can make new predictions using the module :mod:`predict`. Check out the `example <https://github.com/shikharmittal04/jempy/tree/master/example>`_ folder which has a small dataset and a tutorial notebook to help you get started. In the following sections let us go through each of the steps one-by-one.
+In ``jems21`` all configuration settings for preprocessing your data and neural network architecture are provided through a dictionary (``cfg``). I have designed the package in such a manner that all the functions from loading to postprocessing can be accessed through the :func:`pipeline`. Once this is done, you can make new predictions using the module :mod:`predict`. Check out the `example <https://github.com/shikharmittal04/jems21/tree/master/example>`_ folder which has a small dataset and a tutorial notebook to help you get started. In the following sections let us go through each of the steps one-by-one.
 
 Dataset and Pre-processing
 --------------------------
@@ -70,11 +70,11 @@ Now that you have a trained emulator, you can use it to make predictions for the
 
 3. The predictor can handle both single parameter sets and batches of parameter sets. In the case of batches, the input parameter array should have shape :math:`N_{\mathrm{batch}}\times N_{\mathrm{p}}` and the output predicted signal will have shape :math:`N_{\mathrm{batch}}\times N_{z}`. If your parameter set is a dictionary, all keys should be arrays of shape :math:`N_{\mathrm{batch}}`.
 
-Here is an example code snippet to illustrate how to use the :class:`Predictor` class to make predictions with your trained emulator. See also the example notebook in the `example <https://github.com/shikharmittal04/jempy/tree/master/example>`_ directory.
+Here is an example code snippet to illustrate how to use the :class:`Predictor` class to make predictions with your trained emulator. See also the example notebook in the `example <https://github.com/shikharmittal04/jems21/tree/master/example>`_ directory.
 
 .. code:: python
-    
-    from jempy import predict
+
+    from jems21 import predict
     emu = predict.Predictor(output_direc='path/to/your/output/directory/where/emulator.pkl/is/saved/')
 
     # --- example parameter set (corresponds to fLy, fX, wX, fesc, Tmin_vir) ---
