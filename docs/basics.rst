@@ -4,7 +4,7 @@ Basics
 Overview
 --------
 
-:Name: Jax-based EMulator in PYthon
+:Name: Jax-based EMulator for 21-cm Signal
 :Author: `Shikhar Mittal <https://sites.google.com/view/shikharmittal/home>`_
 :Paper: `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_
 :Documentation: `jems21.readthedocs.io <https://jems21.readthedocs.io/en/latest/index.html>`_
@@ -29,12 +29,11 @@ We recommend working on a Python version > 3.8. Packages required are
 
 - `numpy <https://pypi.org/project/numpy/>`_ (recommended version 2.1.3)
 - `tqdm <https://pypi.org/project/tqdm/>`_ (recommended version 4.67.1)
-- `pandas <https://pypi.org/project/pandas/>`_ (recommended version 3.0.1)
-- `tables <https://pypi.org/project/tables/>`_ (recommended version 3.11.1)
 - `jax <https://pypi.org/project/jax/>`_ (recommended version 0.4.13)
 - `flax <https://pypi.org/project/flax/>`_ (recommended version 0.6.1)
 - `optax <https://pypi.org/project/optax/>`_ (recommended version 0.1.4)
 - `scikit-learn <https://pypi.org/project/scikit-learn/>`_ (recommended version 1.3.2)
+- `matplotlib <https://pypi.org/project/matplotlib/>`_ (recommended version 1.8.0)
 
 Quick start
 -----------

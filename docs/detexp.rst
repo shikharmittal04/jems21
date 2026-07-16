@@ -11,7 +11,26 @@ In ``jems21`` all configuration settings for preprocessing your data and neural 
 Dataset and Pre-processing
 --------------------------
 
-The first step is to provide the full path to the file holding your parameters, redshift and the signals. Use the dict keyword ``path_to_dataset`` for this. The file should be an hdf5 (.h5 format) file with the first layer being a pandas dataframe of parameters (shape: :math:`N_{\mathrm{samp}}\times N_{\mathrm{p}}`), second layer redshifts (**should be in decreasing order**; shape: :math:`N_{z}`), and finally an array of the global signals (**also in decreasing order**, shape: :math:`N_{\mathrm{samp}}\times N_{z}`). Here :math:`N_{\mathrm{samp}}` is the number of samples in your dataset, :math:`N_{\mathrm{p}}` is the number of parameters, and :math:`N_{z}` is the number of redshift points.
+The first step is to provide the full path to the file holding your parameters, redshift and the signals. Use the dict keyword ``path_to_dataset`` for this. The file should be an hdf5 (.h5 format) file which contains a pandas dataframe of parameters (shape: :math:`N_{\mathrm{samp}}\times N_{\mathrm{p}}`), redshifts (**should be in decreasing order**; shape: :math:`N_{z}`), and finally an array of the global signals (**also in decreasing order**, shape: :math:`N_{\mathrm{samp}}\times N_{z}`). Here :math:`N_{\mathrm{samp}}` is the number of samples in your dataset, :math:`N_{\mathrm{p}}` is the number of parameters, and :math:`N_{z}` is the number of redshift points.
+
+Internally, the code uses the following set of command to read input
+
+.. code:: python
+
+    import h5py
+    import pandas as pd
+
+    with h5py.File(path_to_dataset, "r") as f:
+        # Parameter table
+        params_df = pd.DataFrame.from_records(f["params_df"][:])
+
+        # Redshift grids
+        one_plus_z = f["one_plus_z"][:]
+
+        # 21-cm signal
+        T21 = f["T21"][:]
+
+This will give you a sense of how to structure your .h5 file.
 
 Next, you want to do some preprocess of your data before training:
 

@@ -12,7 +12,9 @@ dependencies = [
   "optax",
   "scikit-learn",
   "tqdm",
-  "matplotlib"
+  "matplotlib",
+  "h5py",
+  "pandas"
 ]
 requires-python = ">=3.8"
 authors = [{name = "Shikhar Mittal", email = "shikhar.mittal4@gmail.com"}]

@@ -64,7 +64,7 @@ def pipeline(cfg, load_and_preprocess=True, train_and_save=True, postprocess = T
         params, signal, one_plus_z, param_names = get_raw_data(cfg['path_to_dataset'])
         train_val_test_data, scaling_params, evr = preprocess(params, signal, one_plus_z, param_names, n_comp=cfg['n_comp'], output_direc=cfg['output_direc'], split_ratio=cfg['split_ratio'], logs = cfg['logs'])
         update_summary(cfg['output_direc'], 'configuration', cfg)
-        update_summary(cfg['output_direc'], 'preprocessing', {'explained_variance': float(evr), 'param_names': list(param_names)})
+        update_summary(cfg['output_direc'], 'preprocessing', {'explained_variance': float(evr), 'param_names': list(param_names), 'total np.of models': np.shape(params)[0]})
     else:
         train_val_test_data = load_preprocessed_data(cfg['output_direc'])
         scaling_params = load_preprocessing_params(cfg['output_direc'])

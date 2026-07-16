@@ -17,8 +17,8 @@ banner_1 = """\n\033[94m
 ██   ██║██╔══╝  ██║╚██╔╝██║╚════██║██╔═══╝  ██║
 ╚█████╔╝███████╗██║ ╚═╝ ██║███████║███████╗ ██║
  ╚════╝ ╚══════╝╚═╝     ╚═╝╚══════╝╚══════╝ ╚═╝
-     Copyright (c) 2026, Shikhar Mittal. All rights reserved.
-     \033[00m\n"""
+Copyright (c) 2026, Shikhar Mittal. All rights reserved.
+\033[00m\n"""
 
 banner_2 = """\n
      ██╗███████╗███╗   ███╗███████╗██████╗  ██╗
@@ -27,8 +27,8 @@ banner_2 = """\n
 ██   ██║██╔══╝  ██║╚██╔╝██║╚════██║██╔═══╝  ██║
 ╚█████╔╝███████╗██║ ╚═╝ ██║███████║███████╗ ██║
  ╚════╝ ╚══════╝╚═╝     ╚═╝╚══════╝╚══════╝ ╚═╝
-     Copyright (c) 2026, Shikhar Mittal. All rights reserved.
-     \n"""
+Copyright (c) 2026, Shikhar Mittal. All rights reserved.
+\n"""
 
 def print_banner():
     print(banner_1)

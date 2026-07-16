@@ -10,6 +10,8 @@ import numpy as np
 import jax.numpy as jnp
 from flax import nnx
 import os
+import h5py
+import pandas as pd
 from .model import Emulator
 from .utils import _cast
 
@@ -20,21 +22,39 @@ def get_raw_data(path_to_dataset):
     Arguments
     ---------
     path_to_dataset: str
-        Path to the echo21 outputs.
+        Path to the input hdf5 file containing parameters, 21-cm signal, and the redshifts.
 
     Returns
     -------
     tuple
         Raw parameters, signals, and redshifts as numpy arrays: params, signal, one_plus_z, param_names.
     '''
-    fullpath = os.path.join(path_to_dataset, 'pipeline.pkl')
-    with open(fullpath, 'rb') as inp:
-        pipe = pickle.load(inp)
+    with h5py.File(path_to_dataset, "r") as f:
 
-    params_df = pipe.params_df
-    one_plus_z = pipe.one_plus_z
-    T21 = pipe.T21
+        # Parameter table
+        params_df = pd.DataFrame.from_records(f["params_df"][:])
 
+        # Evolution histories
+        #xe = f["xe"][:]
+        #Q_Hii = f["Q_Hii"][:]
+        #Tk = f["Tk"][:]
+        #Ts = f["Ts"][:]
+        
+        #xHI = f["xHI"][:]
+        #tau = f["tau"][:]
+        T21 = f["T21"][:]
+
+        # Redshift and magnitude grids
+        try:
+            one_plus_z = f["one_plus_z"][:]
+            one_plus_z_cd = f["one_plus_z_cd"][:]
+            if np.shape(T21)[1]==len(one_plus_z_cd):
+                one_plus_z = one_plus_z_cd
+        except:
+            one_plus_z = f["one_plus_z"][:]
+
+        #MUV = f["MUV"][:]
+    
     param_names = list(params_df.columns)
     params = params_df.values.astype(np.float32)
     signal = T21.astype(np.float32)
