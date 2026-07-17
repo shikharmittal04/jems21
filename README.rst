@@ -1,3 +1,6 @@
+.. image:: https://github.com/shikharmittal04/jems21/actions/workflows/test.yml/badge.svg
+   :target: https://github.com/shikharmittal04/jems21/actions/workflows/test.yml
+
 Basics
 ======
 
