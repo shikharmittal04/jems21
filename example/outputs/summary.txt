@@ -26,7 +26,7 @@ Configuration
   eps_w                   : 1
   output_direc            : ./outputs
   path_to_dataset         : example_dataset/echo21_output.h5
-  _updated                : 2026-07-16 21:39:21
+  _updated                : 2026-07-17 11:56:52
 
 ------------------------------------------------------------
 Preprocessing
@@ -34,21 +34,21 @@ Preprocessing
   explained_variance      : 0.9997156858444214
   param_names             : ['fLy', 'fX', 'wX', 'fesc', 'Tmin_vir']
   total np.of models      : 64
-  _updated                : 2026-07-16 21:39:21
+  _updated                : 2026-07-17 11:56:52
 
 ------------------------------------------------------------
 Timing
 ------------------------------------------------------------
-  total_s                 : 3.1
-  first_epoch_s           : 1.73
-  steady_state_s_per_epoch: 0.015
+  total_s                 : 9.2
+  first_epoch_s           : 6.17
+  steady_state_s_per_epoch: 0.034
   epochs_run              : 87
-  _updated                : 2026-07-16 21:39:27
+  _updated                : 2026-07-17 11:57:05
 
 ------------------------------------------------------------
 Test Errors (mK)
 ------------------------------------------------------------
-  mean                    : 9.871697425842285
-  p95                     : 16.43810272216797
-  max                     : 18.489761352539062
-  _updated                : 2026-07-16 21:39:29
+  mean                    : 9.872037887573242
+  p95                     : 16.43914031982422
+  max                     : 18.48809242248535
+  _updated                : 2026-07-17 11:57:08
