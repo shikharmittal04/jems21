@@ -1,0 +1,11 @@
+numpy
+jax
+optax
+flax
+tqdm 
+scikit-learn
+matplotlib
+sphinx
+sphinx_rtd_theme
+numpydoc
+sphinx-autoapi
