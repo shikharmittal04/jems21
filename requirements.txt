@@ -8,4 +8,3 @@ matplotlib
 pandas
 tables
 h5py
-json

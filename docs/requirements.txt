@@ -12,4 +12,3 @@ sphinx-autoapi
 pandas
 tables
 h5py
-json
