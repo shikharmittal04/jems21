@@ -12,7 +12,5 @@ sphinx-autoapi
 pandas
 tables
 h5py
-time
 pickle
 json
-datetime
