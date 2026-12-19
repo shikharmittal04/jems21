@@ -6,7 +6,7 @@ Overview
 
 :Name: Jax-based EMulator for 21-cm Signal
 :Author: `Shikhar Mittal <https://sites.google.com/view/shikharmittal/home>`_
-:Paper: `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_
+.. :Paper: `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_
 :Documentation: `jems21.readthedocs.io <https://jems21.readthedocs.io/en/latest/index.html>`_
 
 Why do you need this code?
@@ -14,7 +14,7 @@ Why do you need this code?
 
 ``JEMS21`` is a JAX-based emulator for the global 21-cm signal. It is designed to be fast, accurate, and easy to use. It can be used to quickly generate predictions for the global 21-cm signal for a wide range of astrophysical and cosmological parameters. This makes it a valuable tool for interpreting current and future observations of the global 21-cm signal, and for exploring the physics of the early universe.
 
-Read more about it in the paper `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_.
+.. Read more about it in the paper `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_.
 
 Installation and requirements
 -----------------------------
@@ -74,7 +74,8 @@ Running the above will generate several files in ``output_direc`` which will con
 
 License and citation
 --------------------
-The software is free to use on the MIT open-source license. If you use the software then please cite `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_.
+The software is free to use on the MIT open-source license.
+.. If you use the software then please cite `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_.
 
 If the code is used in a project where the author has provided significant scientific input, guidance on methodology, or assistance with interpretation of results, then co-authorship on resulting publications is expected, following standard academic practice.
 
