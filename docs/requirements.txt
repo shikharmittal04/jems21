@@ -12,5 +12,4 @@ sphinx-autoapi
 pandas
 tables
 h5py
-pickle
 json
