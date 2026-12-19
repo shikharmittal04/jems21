@@ -6,8 +6,9 @@ Overview
 
 :Name: Jax-based EMulator for 21-cm Signal
 :Author: `Shikhar Mittal <https://sites.google.com/view/shikharmittal/home>`_
-.. :Paper: `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_
 :Documentation: `jems21.readthedocs.io <https://jems21.readthedocs.io/en/latest/index.html>`_
+
+.. :Paper: `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_
 
 Why do you need this code?
 --------------------------
@@ -75,6 +76,7 @@ Running the above will generate several files in ``output_direc`` which will con
 License and citation
 --------------------
 The software is free to use on the MIT open-source license.
+
 .. If you use the software then please cite `Mittal et al (2026) <https://doi.org/10.1093/rasti/rzag001>`_.
 
 If the code is used in a project where the author has provided significant scientific input, guidance on methodology, or assistance with interpretation of results, then co-authorship on resulting publications is expected, following standard academic practice.
