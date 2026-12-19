@@ -1,3 +1,4 @@
+os
 numpy
 jax
 optax
@@ -9,3 +10,10 @@ sphinx
 sphinx_rtd_theme
 numpydoc
 sphinx-autoapi
+pandas
+tables
+h5py
+time
+pickle
+json
+datetime

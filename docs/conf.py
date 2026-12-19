@@ -15,7 +15,7 @@ copyright = '2026, Shikhar Mittal'
 author = 'Shikhar Mittal'
 
 from importlib.metadata import version as _version
-release = _version('echo21')
+release = _version('jems21')
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
